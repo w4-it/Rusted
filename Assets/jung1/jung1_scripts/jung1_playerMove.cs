@@ -1,65 +1,93 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+
+
 public class jung1_playerMove : MonoBehaviour
 {
-    [Header("이동 및 점프 설정")]
-    [SerializeField] private float moveSpeed = 8f;
-    [SerializeField] private float jumpForce = 12f;
 
-    [Header("바닥 감지 설정")]
-    [SerializeField] private Transform groundCheck;
-    [SerializeField] private float groundRadius = 0.2f;
-    [SerializeField] private LayerMask groundLayer;
+    
+    public float moveSpeed = 5f;
+    public float jumpPower = 10f;
+
+    public Transform groundCheck;
+    public Vector2 groundCheckSize = new Vector2(0.5f, 0.1f);
+    public LayerMask groundLayer;
 
     private Rigidbody2D rb;
-    private float moveInputX;
+    private float moveX;
     private bool isGrounded;
+    private bool jumpPressed;
 
-    private void Awake()
+    void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
     }
 
-    // Input System Action: "Move" (Vector2)
-    private void OnMove(InputValue value)
+    void Update()
     {
-        moveInputX = value.Get<Vector2>().x;
-    }
+        // 좌우 이동 입력
+        moveX = 0f;
 
-    // Input System Action: "Jump" (Button)
-    private void OnJump(InputValue value)
-    {
-        // 바닥에 닿아있을 때만 점프 수행
-        if (value.isPressed && isGrounded)
+        if (Keyboard.current != null)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            if (Keyboard.current.aKey.isPressed ||
+                Keyboard.current.leftArrowKey.isPressed)
+            {
+                moveX = -1f;
+            }
+
+            if (Keyboard.current.dKey.isPressed ||
+                Keyboard.current.rightArrowKey.isPressed)
+            {
+                moveX = 1f;
+            }
+
+            // 점프 키를 누른 순간 감지
+            if (Keyboard.current.spaceKey.wasPressedThisFrame)
+            {
+                jumpPressed = true;
+            }
         }
+
+        // 바닥에 닿아 있는지 확인
+        isGrounded = Physics2D.OverlapBox(
+            groundCheck.position,
+            groundCheckSize,
+            0f,
+            groundLayer
+        );
     }
 
-    private void Update()
+    void FixedUpdate()
     {
-        // Ground Check 오브젝트 위치 기준 바닥 감지
-        if (groundCheck != null)
+        // 좌우 이동: 기존의 수직 속도는 유지
+        rb.linearVelocity = new Vector2(
+            moveX * moveSpeed,
+            rb.linearVelocity.y
+        );
+
+        // 바닥에 있을 때만 점프
+        if (jumpPressed && isGrounded)
         {
-            isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundRadius, groundLayer);
+            rb.linearVelocity = new Vector2(
+                rb.linearVelocity.x,
+                jumpPower
+            );
         }
+
+        // 점프 입력을 한 번 처리한 뒤 초기화
+        jumpPressed = false;
     }
 
-    private void FixedUpdate()
+    void OnDrawGizmosSelected()
     {
-        // 물리 좌우 이동 처리
-        rb.linearVelocity = new Vector2(moveInputX * moveSpeed, rb.linearVelocity.y);
-    }
+        if (groundCheck == null) return;
 
-    private void OnDrawGizmosSelected()
-    {
-        // 에디터에서 바닥 감지 범위 시각화
-        if (groundCheck != null)
-        {
-            Gizmos.color = Color.green;
-            Gizmos.DrawWireSphere(groundCheck.position, groundRadius);
-        }
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireCube(
+            groundCheck.position,
+            groundCheckSize
+        );
     }
 }
-
