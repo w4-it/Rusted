@@ -10,6 +10,7 @@ public class PlayerInput : MonoBehaviour
     PlayerAnimater animator;
 
     public Vector2 axis;
+    float verticalInput;
 
     void Awake()
     {
@@ -24,31 +25,40 @@ public class PlayerInput : MonoBehaviour
 
         axis = new Vector2(axis_.x, 0);
 
-        animator.Play("Move");
+        verticalInput = axis_.y;
+
+        animator.Play("walk");
     }
 
     public bool HasAxis()
     {
-        return axis.x !=0 || axis.y != 0;
+        return axis.x != 0 || axis.y != 0;
     }
 
     public void OnJump()
     {
         if (movement.Jump())
         {
-            animator.Play("Jump");
+            //animator.Play("Jump");
         }
     }
 
     public void OnAttack()
     {
         battle.Attack();
-        animator.Play("Attack 1");
+        //animator.Play("Attack 1");
     }
 
     public void OnDash()
     {
-        battle.Dash((int)animator.direction);
+        if (verticalInput < -0.5f)
+        {
+            battle.Dash(Vector2.down);
+        }
+        else
+        {
+            battle.Dash(Vector2.right * (int)animator.direction);
+        }
     }
 
     public void OnSkill1()

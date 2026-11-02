@@ -15,16 +15,18 @@ public class PlayerBattle : MonoBehaviour
 {
     public EntityHealth health;
     public PlayerMovement movement;
-    [SerializeField] damageIndicator indicator;
     public EntityStat stat;
     public Rigidbody2D rigid;
     public float atkCool;
-    
 
     public AttackRange defaultAttack;
-    [SerializeField] GameObject electricEffectPrefab;
     [SerializeField] LayerMask enemyMask;
     [SerializeField] float dashPower, dashTime;
+    [SerializeField] float afterImageInterval = 0.03f;
+    [SerializeField] float afterImageFadeTime = 0.3f;
+    [SerializeField] Color afterImageColor = new Color(0.5f, 0.8f, 1f, 0.6f);
+
+    SpriteRenderer playerSprite;
 
     public bool inDash;
 
@@ -32,31 +34,33 @@ public class PlayerBattle : MonoBehaviour
     public float skill1Duration = 5f;
     public float skill1CoolTime = 10f;
 
-    [SerializeField] Slider healthbar;
 
     void Start()
     {
         health = GetComponent<EntityHealth>();
         stat = GetComponent<EntityStat>();
         movement = GetComponent<PlayerMovement>();
+        rigid = GetComponent<Rigidbody2D>();
+        playerSprite = GetComponentInChildren<SpriteRenderer>();    
 
         health.OnDamage(OnHurt);
+    }
+
+    void SpawnAfterImage()
+    {
+        GameObject ghost = new GameObject("AfterImage");
+        AfterImage image = ghost.AddComponent<AfterImage>();
+        image.Init(playerSprite, afterImageColor, afterImageFadeTime);
     }
 
     void OnHurt(EntityHealth.Context ctx)
     {
         if (inDash)
             ctx.canceled = true;
-
-        if (ctx.canceled)
-            return;
-        indicator.IndicateDamage(ctx.damage, transform.position + new Vector3(0, 1), Color.white);
     }
-
 
     void Update()
     {
-        healthbar.value = health.health / health.maxHealth;
         if (atkCool > 0)
         {
             atkCool -= Time.deltaTime * (1 + stat.GetResultValue("atkSpeed") / 100);
@@ -67,22 +71,40 @@ public class PlayerBattle : MonoBehaviour
         }
     }
 
-    public void Dash(int direction)
+    public void Dash(Vector2 direction)
     {
         StartCoroutine(dash_(direction));
     }
-    IEnumerator dash_(int direction)
+
+    IEnumerator dash_(Vector2 direction)
     {
         inDash = true;
-        movement.SetVelocity(Vector2.right * direction * dashPower);
 
-        yield return new WaitForSeconds(dashTime);
+        float originalGravity = rigid.gravityScale;
+        rigid.gravityScale = 0;
 
+        movement.SetVelocity(direction.normalized * dashPower);
+
+        float elapsed = 0f;
+        float nextSpawn = 0f;
+
+        while (elapsed < dashTime)
+        {
+            if (elapsed >= nextSpawn)
+            {
+                SpawnAfterImage();
+                nextSpawn += afterImageInterval;
+            }
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        rigid.gravityScale = originalGravity;
         movement.SetVelocity(Vector2.zero);
         inDash = false;
     }
 
-    // Update is called once per frame
     public void Attack()
     {
         if (atkCool > 0)
@@ -98,10 +120,6 @@ public class PlayerBattle : MonoBehaviour
             if (hp != null)
             {
                 hp.GetDamage(stat.GetResultValue("attackDamage"), health);
-
-                GameObject effect = Instantiate(electricEffectPrefab, target.transform.position, Quaternion.identity);
-                effect.transform.SetParent(target.transform, true);
-                Destroy(effect, 1f);
             }
         }
     }

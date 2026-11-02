@@ -15,11 +15,14 @@ public class PlayerAnimater : MonoBehaviour
 
     public void SetMoving(bool val, Vector2 axis)
     {
-        animator.SetBool("isMoving", val);
+        if (animator != null)
+        {
+            animator.SetBool("isMoving", val);
 
-        float moveRate = stat.GetResultValue("moveSpeed") / stat.GetBaseValue("moveSpeed");
-
-        animator.SetFloat("moveSpeed", moveRate);
+            float baseSpeed = stat.GetBaseValue("moveSpeed");
+            float moveRate = baseSpeed > 0 ? stat.GetResultValue("moveSpeed") / baseSpeed : 1;
+            animator.SetFloat("moveSpeed", moveRate);
+        }
 
         if (val)
         {
