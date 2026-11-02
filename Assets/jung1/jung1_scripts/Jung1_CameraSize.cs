@@ -2,7 +2,7 @@ using UnityEngine;
 using System.Collections;
 
 
-public class CameraSize : MonoBehaviour
+public class Jung1_CameraSize : MonoBehaviour
 {
     public Camera MainCamera;
     private bool inside;

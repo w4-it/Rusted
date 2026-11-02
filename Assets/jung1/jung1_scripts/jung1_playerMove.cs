@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,6 +20,8 @@ public class jung1_playerMove : MonoBehaviour
     private bool isGrounded;
     private bool jumpPressed;
 
+    public static bool isMove = true;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -27,28 +30,31 @@ public class jung1_playerMove : MonoBehaviour
     void Update()
     {
         // 좌우 이동 입력
+
+        
         moveX = 0f;
-
-        if (Keyboard.current != null)
+        if (isMove)
         {
-            if (Keyboard.current.aKey.isPressed ||
+            if (Keyboard.current != null)
+            {
+                if (Keyboard.current.aKey.isPressed ||
                 Keyboard.current.leftArrowKey.isPressed)
-            {
-                moveX = -1f;
-            }
+                {
+                    moveX = -1f;
+                }
 
-            if (Keyboard.current.dKey.isPressed ||
+                if (Keyboard.current.dKey.isPressed ||
                 Keyboard.current.rightArrowKey.isPressed)
-            {
-                moveX = 1f;
-            }
+                {
+                    moveX = 1f;
+                }
 
-            // 점프 키를 누른 순간 감지
-            if (Keyboard.current.spaceKey.wasPressedThisFrame)
-            {
-                jumpPressed = true;
+                // 점프 키를 누른 순간 감지
+                if (Keyboard.current.spaceKey.wasPressedThisFrame)
+                {
+                    jumpPressed = true;
+                }
             }
-        }
 
         // 바닥에 닿아 있는지 확인
         isGrounded = Physics2D.OverlapBox(
@@ -57,6 +63,8 @@ public class jung1_playerMove : MonoBehaviour
             0f,
             groundLayer
         );
+            
+        }
     }
 
     void FixedUpdate()
