@@ -7,7 +7,11 @@ public class PlayerInput : MonoBehaviour
 
     PlayerBattle battle;
 
-    PlayerAnimater animator;
+    Animator animator;
+
+    PlayerAnimater animater;
+
+
 
     public Vector2 axis;
     float verticalInput;
@@ -16,7 +20,7 @@ public class PlayerInput : MonoBehaviour
     {
         movement = GetComponent<PlayerMovement>();
         battle = GetComponent<PlayerBattle>();
-        animator = GetComponent<PlayerAnimater>();
+        animater = GetComponent<PlayerAnimater>();
     }
 
     public void OnMove(InputValue value)
@@ -27,7 +31,7 @@ public class PlayerInput : MonoBehaviour
 
         verticalInput = axis_.y;
 
-        animator.Play("walk");
+        animater.Play("walk");
     }
 
     public bool HasAxis()
@@ -35,11 +39,11 @@ public class PlayerInput : MonoBehaviour
         return axis.x != 0 || axis.y != 0;
     }
 
-    public void OnJump()
+    public void OnJump(InputValue value)
     {
         if (movement.Jump())
         {
-            //animator.Play("Jump");
+            animater.Play("jump");
         }
     }
 
@@ -57,7 +61,7 @@ public class PlayerInput : MonoBehaviour
         }
         else
         {
-            battle.Dash(Vector2.right * (int)animator.direction);
+            battle.Dash(Vector2.right * (int)animater.direction);
         }
     }
 

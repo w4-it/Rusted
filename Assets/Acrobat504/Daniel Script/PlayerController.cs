@@ -20,7 +20,7 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         movement.Move(Input.axis);
-
         animator.SetMoving(Input.HasAxis(), Input.axis);
+        animator.SetGrounded(movement.OnGround());
     }
 }

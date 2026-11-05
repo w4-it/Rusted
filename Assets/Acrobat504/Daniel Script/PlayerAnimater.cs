@@ -7,10 +7,13 @@ public class PlayerAnimater : MonoBehaviour
     public float direction;
 
     EntityStat stat;
+
+    PlayerMovement movement;
     void Start()
     {
         animator = GetComponent<Animator>();
-        stat = GetComponent<EntityStat>();   
+        stat = GetComponent<EntityStat>();
+        movement = GetComponent<PlayerMovement>();
     }
 
     public void SetMoving(bool val, Vector2 axis)
@@ -35,8 +38,13 @@ public class PlayerAnimater : MonoBehaviour
                 direction = -1;
             }
 
-            transform.localScale = new Vector2(Mathf.Abs(transform.localScale.x) * direction, transform.localScale.y);
+            transform.localScale = new Vector2(Mathf.Abs(transform.localScale.x) * -direction, transform.localScale.y);
         }
+    }
+
+    public void SetGrounded(bool val)
+    {
+        animator.SetBool("isGrounded", val);
     }
 
     public void Jump()
