@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Enemy
   - ground
+  tags: []
   layers:
   - Default
   - TransparentFX
@@ -16,6 +17,12 @@ TagManager:
   - ground
   - 
   - 
+  - Ground
+  - Water
+  - UI
+  - Player
+  - enemy
+  - breakAbleWall
   - 
   - 
   - 
