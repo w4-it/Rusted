@@ -1,0 +1,176 @@
+using System;
+using System.Collections;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.UI;
+
+[System.Serializable]
+
+public struct AttackRange
+{
+    public Vector2 offset, size;
+    public bool drawGizmos;
+}
+public class PlayerBattle : MonoBehaviour
+{
+    public EntityHealth health;
+    public PlayerMovement movement;
+    public EntityStat stat;
+    public Rigidbody2D rigid;
+    public float atkCool;
+
+    public AttackRange defaultAttack;
+    [SerializeField] LayerMask enemyMask;
+    [SerializeField] float dashPower, dashTime;
+    [SerializeField] float afterImageInterval = 0.03f;
+    [SerializeField] float afterImageFadeTime = 0.3f;
+    [SerializeField] Color afterImageColor = new Color(0.5f, 0.8f, 1f, 0.6f);
+
+    SpriteRenderer playerSprite;
+
+    public bool inDash;
+
+    public float skill1Cool;
+    public float skill1Duration = 5f;
+    public float skill1CoolTime = 10f;
+
+
+    void Start()
+    {
+        health = GetComponent<EntityHealth>();
+        stat = GetComponent<EntityStat>();
+        movement = GetComponent<PlayerMovement>();
+        rigid = GetComponent<Rigidbody2D>();
+        playerSprite = GetComponentInChildren<SpriteRenderer>();    
+
+        health.OnDamage(OnHurt);
+    }
+
+    void SpawnAfterImage()
+    {
+        GameObject ghost = new GameObject("AfterImage");
+        AfterImage image = ghost.AddComponent<AfterImage>();
+        image.Init(playerSprite, afterImageColor, afterImageFadeTime);
+    }
+
+    void OnHurt(EntityHealth.Context ctx)
+    {
+        if (inDash)
+            ctx.canceled = true;
+    }
+
+    void Update()
+    {
+        if (atkCool > 0)
+        {
+            atkCool -= Time.deltaTime * (1 + stat.GetResultValue("atkSpeed") / 100);
+        }
+        if (skill1Cool > 0)
+        {
+            skill1Cool -= Time.deltaTime;
+        }
+    }
+
+    public void Dash(Vector2 direction)
+    {
+        StartCoroutine(dash_(direction));
+    }
+
+    IEnumerator dash_(Vector2 direction)
+    {
+        inDash = true;
+
+        float originalGravity = rigid.gravityScale;
+        rigid.gravityScale = 0;
+
+        movement.SetVelocity(direction.normalized * dashPower);
+
+        float elapsed = 0f;
+        float nextSpawn = 0f;
+
+        while (elapsed < dashTime)
+        {
+            if (elapsed >= nextSpawn)
+            {
+                SpawnAfterImage();
+                nextSpawn += afterImageInterval;
+            }
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        rigid.gravityScale = originalGravity;
+        movement.SetVelocity(Vector2.zero);
+        inDash = false;
+    }
+
+    public void Attack()
+    {
+        if (atkCool > 0)
+        {
+            return;
+        }
+        atkCool = 0.5f;
+        var col = Physics2D.OverlapBoxAll((Vector2)transform.position + defaultAttack.offset, defaultAttack.size, 0, enemyMask);
+
+        foreach (var target in col)
+        {
+            EntityHealth hp = target.GetComponent<EntityHealth>();
+            if (hp != null)
+            {
+                hp.GetDamage(stat.GetResultValue("attackDamage"), health);
+            }
+        }
+    }
+
+    public void Skill1()
+    {
+        if (skill1Cool > 0)
+        {
+            return;
+        }
+        skill1Cool = skill1CoolTime;
+        StartCoroutine(skill1_());
+    }
+    IEnumerator skill1_()
+    {
+        var atkBuf = new EntityStat.Buf
+        {
+            key = "attackDamage",
+            mathType = MathType.Increase,
+            value = 50
+        };
+        var atkSpeedBuf = new EntityStat.Buf
+        {
+            key = "atkSpeed",
+            mathType = MathType.Add,
+            value = 50
+        };
+        stat.bufs.Add(atkBuf);
+        stat.bufs.Add(atkSpeedBuf);
+        stat.Calc("attackDamage");
+        stat.Calc("atkSpeed");
+
+        yield return new WaitForSeconds(skill1Duration);
+
+        stat.bufs.Remove(atkBuf);
+        stat.bufs.Remove(atkSpeedBuf);
+        stat.Calc("attackDamage");
+        stat.Calc("atkSpeed");
+    }
+
+    void Draw(AttackRange range)
+    {
+        if (!range.drawGizmos)
+            return;
+
+        Gizmos.color = Color.yellow;
+        Gizmos.DrawWireCube((Vector2)transform.position + range.offset, range.size);
+    }
+
+    void OnDrawGizmos()
+    {
+        Draw(defaultAttack);
+    }
+}

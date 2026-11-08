@@ -8,7 +8,7 @@ public class Jung1_Texttinh : MonoBehaviour
     public TextMeshProUGUI TMP;
     private Coroutine coroutine;
 
-    public void textting(string text, float speed)
+    public void textting(string text, float speed, float time, bool how)
     {
         if (coroutine != null)
         {
@@ -17,11 +17,11 @@ public class Jung1_Texttinh : MonoBehaviour
         }
 
 
-        coroutine = StartCoroutine(TextingText(text,speed));
+        coroutine = StartCoroutine(TextingText(text,speed, time, how));
     }
 
 
-    IEnumerator TextingText(string text, float speed)
+    IEnumerator TextingText(string text, float speed, float time, bool how)
     {
         TMP.text = "";
         foreach(char letter in text.ToCharArray())
@@ -31,6 +31,13 @@ public class Jung1_Texttinh : MonoBehaviour
         }
 
         yield return new WaitForSeconds(1f);
+        if(how)
+        TMP.text = "";
+    }
+
+    public void ClearText()
+    {
+        StopCoroutine(coroutine);
         TMP.text = "";
     }
 

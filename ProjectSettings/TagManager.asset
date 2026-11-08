@@ -3,11 +3,20 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 3
+  tags:
+  - Enemy
+  - ground
   tags: []
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
+  - Enemy
+  - Water
+  - UI
+  - ground
+  - 
+  - 
   - Ground
   - Water
   - UI
