@@ -42,6 +42,12 @@ public class PlayerAnimater : MonoBehaviour
         }
     }
 
+    public void SetAirState(float velocityY, bool grounded)
+    {
+        animator.SetFloat("velocityY", velocityY);
+        animator.SetBool("isGrounded", grounded);
+    }
+
     public void SetGrounded(bool val)
     {
         animator.SetBool("isGrounded", val);

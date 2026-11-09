@@ -25,6 +25,11 @@ public class PlayerBattle : MonoBehaviour
     [SerializeField] float afterImageInterval = 0.03f;
     [SerializeField] float afterImageFadeTime = 0.3f;
     [SerializeField] Color afterImageColor = new Color(0.5f, 0.8f, 1f, 0.6f);
+    [SerializeField] float dashGaugeMax = 100f;
+    [SerializeField] float dashCost = 50f;
+    [SerializeField] float dashChargeRate = 20f;
+
+    public float dashGauge;
 
     SpriteRenderer playerSprite;
 
@@ -41,7 +46,9 @@ public class PlayerBattle : MonoBehaviour
         stat = GetComponent<EntityStat>();
         movement = GetComponent<PlayerMovement>();
         rigid = GetComponent<Rigidbody2D>();
-        playerSprite = GetComponentInChildren<SpriteRenderer>();    
+        playerSprite = GetComponentInChildren<SpriteRenderer>();
+
+        dashGauge = dashGaugeMax;
 
         health.OnDamage(OnHurt);
     }
@@ -61,6 +68,11 @@ public class PlayerBattle : MonoBehaviour
 
     void Update()
     {
+        if (!inDash && dashGauge < dashGaugeMax)
+        {
+            dashGauge = Mathf.Min(dashGauge + dashChargeRate * Time.deltaTime, dashGaugeMax);
+        }
+
         if (atkCool > 0)
         {
             atkCool -= Time.deltaTime * (1 + stat.GetResultValue("atkSpeed") / 100);
@@ -73,6 +85,22 @@ public class PlayerBattle : MonoBehaviour
 
     public void Dash(Vector2 direction)
     {
+        if (inDash)
+        {
+            return;
+        }
+
+        if (dashGauge < dashCost)
+        {
+            return;
+        }
+
+        if (direction.y < 0 && movement.OnGround())
+        {
+            return;
+        }
+
+        dashGauge -= dashCost;
         StartCoroutine(dash_(direction));
     }
 
