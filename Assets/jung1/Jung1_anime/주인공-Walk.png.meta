@@ -1,31 +1,31 @@
 fileFormatVersion: 2
-guid: 2b0888176971e4f42b56d60d9fda705f
+guid: ae45461255810454083522f9f733ada2
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -23980690951485267
-    second: -Walk_0
+      213: -5885297960159457816
+    second: "\uC8FC\uC778\uACF5-Walk_0"
   - first:
-      213: 5933056257281813600
-    second: -Walk_1
+      213: -3497796771907696352
+    second: "\uC8FC\uC778\uACF5-Walk_1"
   - first:
-      213: -912835611479316957
-    second: -Walk_2
+      213: 7236685812055023394
+    second: "\uC8FC\uC778\uACF5-Walk_2"
   - first:
-      213: 5352828171662763477
-    second: -Walk_3
+      213: 4911811537627758487
+    second: "\uC8FC\uC778\uACF5-Walk_3"
   - first:
-      213: -3806649664867946723
-    second: -Walk_4
+      213: 9038898700892752910
+    second: "\uC8FC\uC778\uACF5-Walk_4"
   - first:
-      213: -2645199109397794658
-    second: -Walk_5
+      213: -3609689086690390709
+    second: "\uC8FC\uC778\uACF5-Walk_5"
   - first:
-      213: -6489385697353225344
-    second: -Walk_6
+      213: -5620819256641076228
+    second: "\uC8FC\uC778\uACF5-Walk_6"
   - first:
-      213: -3654826079755839141
-    second: -Walk_7
+      213: -590952527253108127
+    second: "\uC8FC\uC778\uACF5-Walk_7"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -72,7 +72,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 240
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -93,7 +93,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 0
@@ -117,207 +117,181 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: Android
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: -Walk_0
+      name: "\uC8FC\uC778\uACF5-Walk_0"
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 640
-        height: 640
+        x: 179
+        y: 179
+        width: 302
+        height: 312
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: da84e5a40bdcaaff0800000000000000
-      internalID: -23980690951485267
+      spriteID: 8ed4d57dfa8335ea0800000000000000
+      internalID: -5885297960159457816
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Walk_1
+      name: "\uC8FC\uC778\uACF5-Walk_1"
       rect:
         serializedVersion: 2
-        x: 640
-        y: 0
-        width: 640
-        height: 640
+        x: 819
+        y: 149
+        width: 302
+        height: 352
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 06ce0b73b33765250800000000000000
-      internalID: 5933056257281813600
+      spriteID: 0290fe93e54557fc0800000000000000
+      internalID: -3497796771907696352
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Walk_2
+      name: "\uC8FC\uC778\uACF5-Walk_2"
       rect:
         serializedVersion: 2
-        x: 1280
-        y: 0
-        width: 640
-        height: 640
+        x: 1459
+        y: 149
+        width: 282
+        height: 342
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 326e27709d4f453f0800000000000000
-      internalID: -912835611479316957
+      spriteID: 22f16aa876fdd6460800000000000000
+      internalID: 7236685812055023394
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Walk_3
+      name: "\uC8FC\uC778\uACF5-Walk_3"
       rect:
         serializedVersion: 2
-        x: 1920
-        y: 0
-        width: 640
-        height: 640
+        x: 2099
+        y: 149
+        width: 262
+        height: 342
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5d5a9a39cd0194a40800000000000000
-      internalID: 5352828171662763477
+      spriteID: 79fb7ffc1924a2440800000000000000
+      internalID: 4911811537627758487
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Walk_4
+      name: "\uC8FC\uC778\uACF5-Walk_4"
       rect:
         serializedVersion: 2
-        x: 2560
-        y: 0
-        width: 640
-        height: 640
+        x: 2739
+        y: 159
+        width: 262
+        height: 342
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d1faf2d5c401c2bc0800000000000000
-      internalID: -3806649664867946723
+      spriteID: e0cc3737a7e907d70800000000000000
+      internalID: 9038898700892752910
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Walk_5
+      name: "\uC8FC\uC778\uACF5-Walk_5"
       rect:
         serializedVersion: 2
-        x: 3200
-        y: 0
-        width: 640
-        height: 640
+        x: 3379
+        y: 159
+        width: 272
+        height: 342
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e903a24cc6d5a4bd0800000000000000
-      internalID: -2645199109397794658
+      spriteID: b4d073e86eec7edc0800000000000000
+      internalID: -3609689086690390709
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Walk_6
+      name: "\uC8FC\uC778\uACF5-Walk_6"
       rect:
         serializedVersion: 2
-        x: 3840
-        y: 0
-        width: 640
-        height: 640
+        x: 4019
+        y: 149
+        width: 262
+        height: 342
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 08ba2ca271211f5a0800000000000000
-      internalID: -6489385697353225344
+      spriteID: cf3cb3d9aa6def1b0800000000000000
+      internalID: -5620819256641076228
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Walk_7
+      name: "\uC8FC\uC778\uACF5-Walk_7"
       rect:
         serializedVersion: 2
-        x: 4480
-        y: 0
-        width: 640
-        height: 640
+        x: 4659
+        y: 149
+        width: 272
+        height: 342
       alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b59d1586b03774dc0800000000000000
-      internalID: -3654826079755839141
+      spriteID: 16a85f5bec38cc7f0800000000000000
+      internalID: -590952527253108127
       vertices: []
       indices: 
       edges: []
@@ -326,7 +300,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 02a58bd6acd0c384f95dc3a9192ff226
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -334,18 +308,16 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries:
-      - key: SpriteEditor.SliceSettings
-        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":640.0,"y":640.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+      entries: []
     nameFileIdTable:
-      -Walk_0: -23980690951485267
-      -Walk_1: 5933056257281813600
-      -Walk_2: -912835611479316957
-      -Walk_3: 5352828171662763477
-      -Walk_4: -3806649664867946723
-      -Walk_5: -2645199109397794658
-      -Walk_6: -6489385697353225344
-      -Walk_7: -3654826079755839141
+      "\uC8FC\uC778\uACF5-Walk_0": -5885297960159457816
+      "\uC8FC\uC778\uACF5-Walk_1": -3497796771907696352
+      "\uC8FC\uC778\uACF5-Walk_2": 7236685812055023394
+      "\uC8FC\uC778\uACF5-Walk_3": 4911811537627758487
+      "\uC8FC\uC778\uACF5-Walk_4": 9038898700892752910
+      "\uC8FC\uC778\uACF5-Walk_5": -3609689086690390709
+      "\uC8FC\uC778\uACF5-Walk_6": -5620819256641076228
+      "\uC8FC\uC778\uACF5-Walk_7": -590952527253108127
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
