@@ -41,6 +41,7 @@ public class Jung1_Button : MonoBehaviour
     {
         if(other.CompareTag("Player"))
         {
+            isButton = false;
             Textting.ClearText();
         }
     }
