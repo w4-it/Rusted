@@ -8,7 +8,7 @@ public class Jung1_Texttinh : MonoBehaviour
     public TextMeshProUGUI TMP;
     private Coroutine coroutine;
 
-    public void textting(string text, float speed, float time, bool how)
+    public Coroutine textting(string text, float speed, float time, bool how)
     {
         //함수(문자열, 입력되는 속도, 뒤에 기다릴 시간, 끝난 후 지울지 여부)
         if (coroutine != null)
@@ -19,6 +19,8 @@ public class Jung1_Texttinh : MonoBehaviour
 
 
         coroutine = StartCoroutine(TextingText(text,speed, time, how));
+
+        return coroutine;
     }
 
 

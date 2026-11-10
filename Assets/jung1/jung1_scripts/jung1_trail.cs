@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.Collections;
-using Unity.VisualScripting;
+using UnityEngine.InputSystem;
 
 public class jung1_trail : MonoBehaviour
 {
@@ -10,13 +10,21 @@ public class jung1_trail : MonoBehaviour
     public float speed = 7f;
     public bool IsMove = false;
     private bool isQuitting;
+    [SerializeField]
+    public float waitTime = 1.5f;/*
+    [SerializeField]
+    public bool isLevering;
+    public Collider2D lever;
+    public Jung1_Texttinh texttinh;
+    public bool[] isStore;*/
+    //아직 코드 구상중 오류 아님. 지우지 마세요!
     
 
     void FixedUpdate()
     {
         if(!IsMove)
-        StartCoroutine(MoveTrail());
-    }
+        StartCoroutine(MoveTrail(waitTime/*, isLevering*/));
+    } //아직 코드 구상중 오류 아님. 지우지 마세요!
 
     private void OnApplicationQuit()
     {
@@ -24,11 +32,14 @@ public class jung1_trail : MonoBehaviour
     }
 
 
-    IEnumerator MoveTrail()
-    {
+    IEnumerator MoveTrail(float time/*, bool trigger*/)
+    { //아직 코드 구상중 오류 아님. 지우지 마세요!
 
         IsMove = true;
         
+        
+
+
         while(transform.position != endPosition.position)
         {
             transform.position = Vector3.MoveTowards(
@@ -40,7 +51,7 @@ public class jung1_trail : MonoBehaviour
             yield return null;
         }
         
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(time);
         
 
         while(transform.position != StartPosition.position)
@@ -56,7 +67,7 @@ public class jung1_trail : MonoBehaviour
         }
 
 
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(time);
 
         IsMove = false;
 
@@ -79,22 +90,40 @@ public class jung1_trail : MonoBehaviour
         }
     }
 
-
+    /*void Update()
+    {
+        if(isLevering && Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            texttinh.ClearText();
+            texttinh.textting("곧 내려옵니다....", 0.25f, 3f, true);
+        }
+    }*/
+    //아직 코드 구상중 오류 아님. 지우지 마세요!
 
     void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.CompareTag("Player"))
+    {   
+        /*if(other == lever && other.CompareTag("Player"))
+        {
+            isLevering = true;
+            texttinh.textting("\"E\"를 눌러 레버 당기기.", 0.05f, 0f, false);
+        } 
+        else */if (other.CompareTag("Player")) 
         other.transform.SetParent(transform);
-    }
+    }//아직 코드 구상중 오류 아님. 지우지 마세요!
 
     void OnTriggerExit2D(Collider2D other)
-    {
-        if (other.CompareTag("Player"))
+    {   
+        /*if(other == lever && other.CompareTag("Player"))
+        {
+            isLevering = false;
+            texttinh.ClearText();
+        }
+        else */if (other.CompareTag("Player"))
         {
             if(!isQuitting)
             other.transform.SetParent(null);
         }
-    }
+    }//아직 코드 구상중 오류 아님. 지우지 마세요!
 
 
 
