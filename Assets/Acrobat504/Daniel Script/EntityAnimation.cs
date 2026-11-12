@@ -15,7 +15,7 @@ public class EntityAnimation : MonoBehaviour
 
     [SerializeField] float moveThreshold = 0.1f;
     [SerializeField] float jumpThreshold = 1f;
-    [SerializeField] float jumpEndSpriteDuration = 1f;   // jumpEndSprite를 보여주는 시간
+    [SerializeField] float jumpEndSpriteDuration = 1f;
 
     void Start()
     {
@@ -29,7 +29,6 @@ public class EntityAnimation : MonoBehaviour
         float xSpeed = rigid.linearVelocity.x;
         float ySpeed = rigid.linearVelocity.y;
 
-        // 좌우 반전
         if (Mathf.Abs(xSpeed) > 0.01f)
         {
             float dir = xSpeed > 0 ? 1 : -1;
@@ -39,7 +38,6 @@ public class EntityAnimation : MonoBehaviour
         bool isJumping = Mathf.Abs(ySpeed) > jumpThreshold;
         bool isMoving = Mathf.Abs(xSpeed) > moveThreshold;
 
-        // 점프 우선 처리
         if (isJumping && !wasJumping)
         {
             SetSprite(jumpStartSprite);
@@ -51,7 +49,6 @@ public class EntityAnimation : MonoBehaviour
         }
         else if (!isJumping)
         {
-            // 점프 중이 아닐 때만 이동 스프라이트 처리
             if (isMoving && !wasMoving)
             {
                 CancelInvoke(nameof(ReturnToIdle));
