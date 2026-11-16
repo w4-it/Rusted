@@ -1,16 +1,14 @@
-using System;
+
 using System.Collections;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UI;
 
 [System.Serializable]
-
 public struct AttackRange
 {
     public Vector2 offset, size;
     public bool drawGizmos;
 }
+
 public class PlayerBattle : MonoBehaviour
 {
     public EntityHealth health;
@@ -20,14 +18,19 @@ public class PlayerBattle : MonoBehaviour
     public float atkCool;
 
     public AttackRange defaultAttack;
+
     [SerializeField] LayerMask enemyMask;
     [SerializeField] float dashPower, dashTime;
     [SerializeField] float afterImageInterval = 0.03f;
     [SerializeField] float afterImageFadeTime = 0.3f;
     [SerializeField] Color afterImageColor = new Color(0.5f, 0.8f, 1f, 0.6f);
+
     [SerializeField] float dashGaugeMax = 100f;
     [SerializeField] float dashCost = 50f;
     [SerializeField] float dashChargeRate = 20f;
+    [SerializeField] float hoverDrainRate = 15f;
+
+    [SerializeField] DashGaugeDisplay gaugeDisplay;
 
     public float dashGauge;
 
@@ -39,7 +42,6 @@ public class PlayerBattle : MonoBehaviour
     public float skill1Duration = 5f;
     public float skill1CoolTime = 10f;
 
-
     void Start()
     {
         health = GetComponent<EntityHealth>();
@@ -49,6 +51,9 @@ public class PlayerBattle : MonoBehaviour
         playerSprite = GetComponentInChildren<SpriteRenderer>();
 
         dashGauge = dashGaugeMax;
+
+        if (gaugeDisplay != null)
+            gaugeDisplay.SetGauge(dashGauge, dashGaugeMax);
 
         health.OnDamage(OnHurt);
     }
@@ -68,39 +73,83 @@ public class PlayerBattle : MonoBehaviour
 
     void Update()
     {
-        if (!inDash && dashGauge < dashGaugeMax)
+        if (movement.IsHovering)
         {
-            dashGauge = Mathf.Min(dashGauge + dashChargeRate * Time.deltaTime, dashGaugeMax);
+            if (movement.OnGround() || dashGauge <= 0f)
+            {
+                movement.SetHovering(false);
+            }
+            else
+            {
+                dashGauge = Mathf.Max(
+                    dashGauge - hoverDrainRate * Time.deltaTime,
+                    0f
+                );
+
+                if (gaugeDisplay != null)
+                    gaugeDisplay.KeepVisible();
+
+                if (dashGauge <= 0f)
+                    movement.SetHovering(false);
+            }
+        }
+        else if (!inDash && dashGauge < dashGaugeMax)
+        {
+            dashGauge = Mathf.Min(
+                dashGauge + dashChargeRate * Time.deltaTime,
+                dashGaugeMax
+            );
+
+            if (dashGauge >= dashGaugeMax && gaugeDisplay != null)
+                gaugeDisplay.Show();
         }
 
         if (atkCool > 0)
         {
             atkCool -= Time.deltaTime * (1 + stat.GetResultValue("atkSpeed") / 100);
         }
+
         if (skill1Cool > 0)
         {
             skill1Cool -= Time.deltaTime;
         }
+
+        if (gaugeDisplay != null)
+            gaugeDisplay.SetGauge(dashGauge, dashGaugeMax);
+    }
+
+    public void SetHovering(bool value)
+    {
+        if (inDash)
+            return;
+
+        if (value && (movement.OnGround() || dashGauge <= 0f))
+            return;
+
+        movement.SetHovering(value);
+
+        if (value && gaugeDisplay != null)
+            gaugeDisplay.Show();
     }
 
     public void Dash(Vector2 direction)
     {
         if (inDash)
-        {
             return;
-        }
 
         if (dashGauge < dashCost)
-        {
             return;
-        }
 
         if (direction.y < 0 && movement.OnGround())
-        {
             return;
-        }
+
+        movement.SetHovering(false);
 
         dashGauge -= dashCost;
+
+        if (gaugeDisplay != null)
+            gaugeDisplay.Show();
+
         StartCoroutine(dash_(direction));
     }
 
@@ -109,7 +158,7 @@ public class PlayerBattle : MonoBehaviour
         inDash = true;
 
         float originalGravity = rigid.gravityScale;
-        rigid.gravityScale = 0;
+        rigid.gravityScale = 0f;
 
         movement.SetVelocity(direction.normalized * dashPower);
 
@@ -130,24 +179,50 @@ public class PlayerBattle : MonoBehaviour
 
         rigid.gravityScale = originalGravity;
         movement.SetVelocity(Vector2.zero);
+
         inDash = false;
+
+        if (gaugeDisplay != null)
+            gaugeDisplay.Show();
+    }
+
+    public bool UseJumpGauge(float cost)
+    {
+        if (dashGauge < cost)
+            return false;
+
+        dashGauge -= cost;
+
+        if (gaugeDisplay != null)
+            gaugeDisplay.Show();
+
+        return true;
     }
 
     public void Attack()
     {
         if (atkCool > 0)
-        {
             return;
-        }
+
         atkCool = 0.5f;
-        var col = Physics2D.OverlapBoxAll((Vector2)transform.position + defaultAttack.offset, defaultAttack.size, 0, enemyMask);
+
+        var col = Physics2D.OverlapBoxAll(
+            (Vector2)transform.position + defaultAttack.offset,
+            defaultAttack.size,
+            0,
+            enemyMask
+        );
 
         foreach (var target in col)
         {
             EntityHealth hp = target.GetComponent<EntityHealth>();
+
             if (hp != null)
             {
-                hp.GetDamage(stat.GetResultValue("attackDamage"), health);
+                hp.GetDamage(
+                    stat.GetResultValue("attackDamage"),
+                    health
+                );
             }
         }
     }
@@ -155,12 +230,12 @@ public class PlayerBattle : MonoBehaviour
     public void Skill1()
     {
         if (skill1Cool > 0)
-        {
             return;
-        }
+
         skill1Cool = skill1CoolTime;
         StartCoroutine(skill1_());
     }
+
     IEnumerator skill1_()
     {
         var atkBuf = new EntityStat.Buf
@@ -169,14 +244,17 @@ public class PlayerBattle : MonoBehaviour
             mathType = MathType.Increase,
             value = 50
         };
+
         var atkSpeedBuf = new EntityStat.Buf
         {
             key = "atkSpeed",
             mathType = MathType.Add,
             value = 50
         };
+
         stat.bufs.Add(atkBuf);
         stat.bufs.Add(atkSpeedBuf);
+
         stat.Calc("attackDamage");
         stat.Calc("atkSpeed");
 
@@ -184,6 +262,7 @@ public class PlayerBattle : MonoBehaviour
 
         stat.bufs.Remove(atkBuf);
         stat.bufs.Remove(atkSpeedBuf);
+
         stat.Calc("attackDamage");
         stat.Calc("atkSpeed");
     }
@@ -194,7 +273,11 @@ public class PlayerBattle : MonoBehaviour
             return;
 
         Gizmos.color = Color.yellow;
-        Gizmos.DrawWireCube((Vector2)transform.position + range.offset, range.size);
+
+        Gizmos.DrawWireCube(
+            (Vector2)transform.position + range.offset,
+            range.size
+        );
     }
 
     void OnDrawGizmos()

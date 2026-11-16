@@ -1,26 +1,74 @@
+
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
     private Rigidbody2D rigid;
-
-    EntityStat stat;
+    private EntityStat stat;
 
     public float jumpPower = 12f;
 
-    [SerializeField] LayerMask groundMask_;
-    [SerializeField] float groundDist_ = 0.5f;
+    [SerializeField] private int maxJumpCount = 2;
+    private int currentJumpCount = 0;
+
+    [SerializeField] private LayerMask groundMask_;
+    [SerializeField] private float groundDist_ = 0.5f;
+
+    private float originalGravityScale;
+    private bool isHovering;
+
+    public bool IsHovering => isHovering;
 
     void Awake()
     {
         rigid = GetComponent<Rigidbody2D>();
         stat = GetComponent<EntityStat>();
+        originalGravityScale = rigid.gravityScale;
+    }
+
+    void FixedUpdate()
+    {
+        if (isHovering)
+        {
+            if (OnGround())
+            {
+                SetHovering(false);
+            }
+            else
+            {
+                rigid.gravityScale = 0f;
+                rigid.linearVelocity = new Vector2(rigid.linearVelocity.x, 0f);
+            }
+        }
+
+        if (OnGround() && rigid.linearVelocity.y <= 0.01f)
+        {
+            currentJumpCount = 0;
+        }
+    }
+
+    public void SetHovering(bool value)
+    {
+        if (value && (OnGround() || isHovering))
+            return;
+
+        isHovering = value;
+
+        if (isHovering)
+        {
+            rigid.gravityScale = 0f;
+            rigid.linearVelocity = new Vector2(rigid.linearVelocity.x, 0f);
+        }
+        else
+        {
+            rigid.gravityScale = originalGravityScale;
+        }
     }
 
     public void Move(Vector2 axis)
     {
         float moveSpeed = stat.GetResultValue("moveSpeed");
-        transform.Translate(axis.normalized *  moveSpeed * Time.deltaTime);
+        transform.Translate(axis.normalized * moveSpeed * Time.deltaTime);
     }
 
     public void SetVelocity(Vector2 dir)
@@ -30,28 +78,56 @@ public class PlayerMovement : MonoBehaviour
 
     public bool OnGround()
     {
-        Vector2 Center = transform.position + Vector3.down * groundDist_ * 0.5f;
-        Vector2 size = new Vector3(0.3f, groundDist_);
-        Collider2D[] cast = Physics2D.OverlapBoxAll(Center, size, 0f, groundMask_);
+        Vector2 center = transform.position + Vector3.down * groundDist_ * 0.5f;
+        Vector2 size = new Vector2(0.3f, groundDist_);
+
+        Collider2D[] cast = Physics2D.OverlapBoxAll(
+            center,
+            size,
+            0f,
+            groundMask_
+        );
 
         return cast.Length > 0;
     }
 
     public bool Jump()
     {
-        if(OnGround())
+        if (OnGround() && rigid.linearVelocity.y <= 0.01f)
         {
-            SetVelocity(Vector2.up * jumpPower);
+            currentJumpCount = 0;
+        }
 
-            return true;
-        }  
+        if (currentJumpCount >= maxJumpCount)
+            return false;
 
-        return false;
+        if (currentJumpCount > 0)
+        {
+            PlayerBattle battle = GetComponent<PlayerBattle>();
+
+            if (!battle.UseJumpGauge(50f))
+                return false;
+        }
+
+        SetHovering(false);
+
+        rigid.linearVelocity = new Vector2(
+            rigid.linearVelocity.x,
+            jumpPower
+        );
+
+        currentJumpCount++;
+
+        return true;
     }
 
     void OnDrawGizmos()
     {
         Gizmos.color = Color.red;
-        Gizmos.DrawCube(transform.position + Vector3.down * groundDist_ * 0.5f, new Vector3(0.3f, groundDist_));
+
+        Gizmos.DrawCube(
+            transform.position + Vector3.down * groundDist_ * 0.5f,
+            new Vector3(0.3f, groundDist_)
+        );
     }
 }

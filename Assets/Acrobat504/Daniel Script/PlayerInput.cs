@@ -1,17 +1,12 @@
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class PlayerInput : MonoBehaviour
 {
     PlayerMovement movement;
-
     PlayerBattle battle;
-
-    Animator animator;
-
     PlayerAnimater animater;
-
-
 
     public Vector2 axis;
     float verticalInput;
@@ -28,8 +23,9 @@ public class PlayerInput : MonoBehaviour
         Vector2 axis_ = value.Get<Vector2>();
 
         axis = new Vector2(axis_.x, 0);
-
         verticalInput = axis_.y;
+
+        battle.SetHovering(axis_.y > 0.5f);
 
         animater.Play("walk");
     }
@@ -50,7 +46,6 @@ public class PlayerInput : MonoBehaviour
     public void OnAttack()
     {
         battle.Attack();
-        //animator.Play("Attack 1");
     }
 
     public void OnDash()
@@ -63,6 +58,11 @@ public class PlayerInput : MonoBehaviour
         {
             battle.Dash(Vector2.right * (int)animater.direction);
         }
+    }
+
+    public void OnHovering(InputValue value)
+    {
+        battle.SetHovering(value.isPressed);
     }
 
     public void OnSkill1()
