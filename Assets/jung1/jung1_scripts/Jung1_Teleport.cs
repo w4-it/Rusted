@@ -10,17 +10,18 @@ public class Jung1_Teleport : MonoBehaviour
     public Transform player;
     [SerializeField]
     float speed = 0.05f;
+    public Jung1_BackGroundFallow backGroundFallow;
 
     void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
-        StartCoroutine(imageRender());
+        StartCoroutine(ImageRender());
         
 
     }   
 
 
-    IEnumerator imageRender()
+    IEnumerator ImageRender()
     {
 
         float currentAlpha = 0.0f;
@@ -41,7 +42,11 @@ public class Jung1_Teleport : MonoBehaviour
         player.position = location;
         yield return new WaitForSeconds(0.5f);
 
-        
+        if(backGroundFallow != null)
+        {
+            backGroundFallow.Invoke(nameof(backGroundFallow.SetBasicLocation), 1f);
+            Debug.Log("located");
+        }
 
         
 

@@ -7,7 +7,7 @@ public class Jung1_CameraSize : MonoBehaviour
 {
     public CinemachineCamera MainCamera;
     //public Camera MainCamera;
-    private bool inside;
+    private static bool inside;
     [SerializeField]
     public float speed = 1f;
     public float targetSize = 15f;

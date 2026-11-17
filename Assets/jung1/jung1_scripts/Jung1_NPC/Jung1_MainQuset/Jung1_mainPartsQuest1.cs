@@ -57,6 +57,8 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
 
 
         QuestObject = true;
+
+
     }
 
 
@@ -74,7 +76,7 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
             if(wait != null)
             wait = null;
 
-            if(inQuest)
+            if(inQuest && !QuestObject)
             {
                 only1 = true;
                 inQuest = false;
