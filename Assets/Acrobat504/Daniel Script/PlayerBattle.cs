@@ -71,6 +71,7 @@ public class PlayerBattle : MonoBehaviour
             ctx.canceled = true;
     }
 
+
     void Update()
     {
         if (movement.IsHovering)
@@ -95,13 +96,16 @@ public class PlayerBattle : MonoBehaviour
         }
         else if (!inDash && dashGauge < dashGaugeMax)
         {
+            if (gaugeDisplay != null)
+                gaugeDisplay.StartRecharge();
+
             dashGauge = Mathf.Min(
                 dashGauge + dashChargeRate * Time.deltaTime,
                 dashGaugeMax
             );
 
             if (dashGauge >= dashGaugeMax && gaugeDisplay != null)
-                gaugeDisplay.Show();
+                gaugeDisplay.FullCharge();
         }
 
         if (atkCool > 0)
@@ -117,6 +121,7 @@ public class PlayerBattle : MonoBehaviour
         if (gaugeDisplay != null)
             gaugeDisplay.SetGauge(dashGauge, dashGaugeMax);
     }
+
 
     public void SetHovering(bool value)
     {

@@ -7,11 +7,12 @@ public class DashGaugeDisplay : MonoBehaviour
 {
     [SerializeField] private Slider gaugeSlider;
     [SerializeField] private float fadeSpeed = 4f;
-    [SerializeField] private float hideDelay = 1.5f;
+    [SerializeField] private float hideDelay = 2.5f;
 
     private CanvasGroup canvasGroup;
     private float hideTimer;
     private float targetAlpha;
+    private bool isWaitingForFullCharge;
 
     private void Awake()
     {
@@ -22,13 +23,15 @@ public class DashGaugeDisplay : MonoBehaviour
 
     private void Update()
     {
-        if (hideTimer > 0f)
+        if (isWaitingForFullCharge)
         {
-            hideTimer -= Time.deltaTime;
-        }
-        else
-        {
-            targetAlpha = 0f;
+            if (hideTimer > 0f)
+                hideTimer -= Time.deltaTime;
+            else
+            {
+                isWaitingForFullCharge = false;
+                targetAlpha = 0f;
+            }
         }
 
         canvasGroup.alpha = Mathf.MoveTowards(
@@ -40,13 +43,28 @@ public class DashGaugeDisplay : MonoBehaviour
 
     public void Show()
     {
+        isWaitingForFullCharge = false;
         targetAlpha = 1f;
-        hideTimer = hideDelay;
     }
 
     public void KeepVisible()
     {
+        isWaitingForFullCharge = false;
         targetAlpha = 1f;
+    }
+
+    public void StartRecharge()
+    {
+        isWaitingForFullCharge = false;
+        targetAlpha = 1f;
+    }
+
+    public void FullCharge()
+    {
+        if (isWaitingForFullCharge)
+            return;
+
+        isWaitingForFullCharge = true;
         hideTimer = hideDelay;
     }
 
