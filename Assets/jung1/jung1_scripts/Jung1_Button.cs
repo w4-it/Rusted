@@ -6,7 +6,7 @@ public class Jung1_Button : MonoBehaviour
     public Jung1_Texttinh Textting;
     public bool isButton;
     public GameObject door;
-    public bool only1 = true; //¹®ÀÌ ¿­·È´ÂÁö ´İÇû´ÂÁö ÆÇ´ÜÇÏ´Â º¯¼ö
+    public bool only1 = true; //¹®ÀÌ ¿­·È´ÂÁE´İÇû´ÂÁEÆÇ´ÜÇÏ´Â º¯¼E
 
 
     void OnTriggerEnter2D(Collider2D other)
@@ -14,8 +14,8 @@ public class Jung1_Button : MonoBehaviour
         if(other.CompareTag("Player"))
         {
             isButton = true;
-            Textting.textting("\"E\"¸¦ ´­·¯ ¹®¿­±â", 0.05f, 0f, false); 
-            // ÇÔ¼ö("Ãâ·ÂÇÒ ÅØ½ºÆ®", ÇÑ±ÛÀÚ´ç ¼ÒÈ¯ÇÏ´Â ½Ã°£, ÀüºÎ ´Ù Ãâ·ÂÇÑ ÈÄ ±â´Ù¸®´Â ½Ã°£, ±â´Ù¸° ÈÄ ±ÛÀÚ ÃÊ±âÈ­ ÇÒ°ÇÁö);
+            Textting.textting("\"E\"¸¦ ´­·¯ ¹®¿­±E", 0.05f, 0f, false); 
+            // ÇÔ¼E"Ãâ·ÂÇÒ ÅØ½ºÆ®", ÇÑ±ÛÀÚ´E¼ÒÈ¯ÇÏ´Â ½Ã°£, ÀEÎ ´Ù Ãâ·ÂÇÑ ÈÄ ±â´Ù¸®´Â ½Ã°£, ±â´Ù¸° ÈÄ ±ÛÀÚ ÃÊ±âÈ­ ÇÒ°ÇÁE;
         }
     }
 
@@ -23,12 +23,12 @@ public class Jung1_Button : MonoBehaviour
     {
         if (isButton && Keyboard.current.eKey.wasPressedThisFrame && only1)
         {
-            Textting.textting("¾îµğ¼±°¡ ¹®ÀÌ ¿­¸®´Â ¼Ò¸®°¡ µé·È´Ù.", 0.05f, 1.5f, true);
+            Textting.textting("¾ûÑğ¼±°¡ ¹®ÀÌ ¿­¸®´Â ¼Ò¸®°¡ µé·È´Ù.", 0.05f, 1.5f, true);
             door.SetActive(false);
             only1 = false;
         }
         else if(isButton && Keyboard.current.eKey.wasPressedThisFrame && !only1)
-            Textting.textting("´õ ÀÌ»ó ÀÛµ¿ÇÏÁö ¾Ê´Â´Ù.", 0.05f, 1.5f, true);
+            Textting.textting("´EÀÌ»EÀÛµ¿ÇÏÁE¾Ê´Â´Ù.", 0.05f, 1.5f, true);
     }
 
     void OnTriggerExit2D(Collider2D other)

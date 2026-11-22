@@ -18,14 +18,6 @@ public class PlayerInput : MonoBehaviour
         animater = GetComponent<PlayerAnimater>();
     }
 
-    void Update()
-    {
-        if (Keyboard.current != null && Keyboard.current.wKey.wasPressedThisFrame)
-        {
-            Debug.Log("W 키 입력 감지");
-        }
-    }
-
     public void OnMove(InputValue value)
     {
         Debug.Log("1");
