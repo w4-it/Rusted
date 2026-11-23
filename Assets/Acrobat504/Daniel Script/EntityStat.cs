@@ -1,3 +1,5 @@
+
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,46 +26,53 @@ public class EntityStat : MonoBehaviour
     }
 
     [System.Serializable]
-
     struct StatValue
     {
         public string Key;
         public float Value;
     }
-    [SerializeField]
 
+    [SerializeField]
     List<StatValue> defaultStat = new()
     {
-        new StatValue{ Key = "attackDamage", Value = 5 },
-        new StatValue{ Key = "defense", Value = 0 },
-        new StatValue{ Key = "increaseDamage", Value = 0 },
-        new StatValue{ Key = "critPer", Value = 3 },
-        new StatValue{ Key = "critMul", Value = 0 },
-        new StatValue{ Key = "hurtDamage", Value = 0 },
-        new StatValue{ Key = "atkSpeed", Value = 0 },
-        new StatValue{ Key = "moveSpeed", Value = 0 },
+        new StatValue { Key = "attackDamage", Value = 5 },
+        new StatValue { Key = "defense", Value = 0 },
+        new StatValue { Key = "increaseDamage", Value = 0 },
+        new StatValue { Key = "critPer", Value = 3 },
+        new StatValue { Key = "critMul", Value = 0 },
+        new StatValue { Key = "hurtDamage", Value = 0 },
+        new StatValue { Key = "atkSpeed", Value = 0 },
+        new StatValue { Key = "moveSpeed", Value = 0 },
     };
-
 
     public float attackDamage, defense, increaseDamage;
     public float critPer, critMul, hurtDamage, atkSpeed, moveSpeed;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [Header("Health")]
+    public int maxHealth = 10;
+    public int currentHealth;
+
+    public event Action<int, int> OnHealthChanged;
+
+    void Awake()
     {
         foreach (StatValue val in defaultStat)
         {
             baseValue[val.Key] = val.Value;
             Calc(val.Key);
         }
+
+        currentHealth = maxHealth;
     }
+
     public float GetResultValue(string key)
     {
         return resultValue[key];
     }
+
     public float GetBaseValue(string key)
     {
-        return resultValue[key];
+        return baseValue[key];
     }
 
     public float Calc(string key)
@@ -75,17 +84,21 @@ public class EntityStat : MonoBehaviour
         {
             if (buf.key != key)
                 continue;
+
             switch (buf.mathType)
             {
                 case MathType.Increase:
                     increase += buf.value;
                     break;
+
                 case MathType.Decrease:
                     increase -= buf.value;
                     break;
+
                 case MathType.Add:
                     value += buf.value;
                     break;
+
                 case MathType.Remove:
                     value -= buf.value;
                     break;
@@ -93,5 +106,25 @@ public class EntityStat : MonoBehaviour
         }
 
         return resultValue[key] = value * increase * 0.01f;
+    }
+
+    public void TakeDamage(int damage)
+    {
+        int previousHealth = currentHealth;
+
+        currentHealth = Mathf.Clamp(currentHealth - damage, 0, maxHealth);
+
+        if (previousHealth != currentHealth)
+            OnHealthChanged?.Invoke(previousHealth, currentHealth);
+    }
+
+    public void Heal(int amount)
+    {
+        int previousHealth = currentHealth;
+
+        currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+
+        if (previousHealth != currentHealth)
+            OnHealthChanged?.Invoke(previousHealth, currentHealth);
     }
 }
