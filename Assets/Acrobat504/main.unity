@@ -338,7 +338,7 @@ MonoBehaviour:
     Value: 0
   - Key: moveSpeed
     Value: 10
-  attackDamage: 0
+  attackDamage: 1
   defense: 0
   increaseDamage: 0
   critPer: 0
@@ -378,8 +378,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7219ccf1abbfcc84491822e478ddd8f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntityHealth
-  health: 10
-  maxHealth: 10
   isDeath: 0
 --- !u!114 &503656704
 MonoBehaviour:
@@ -400,8 +398,8 @@ MonoBehaviour:
   atkCool: 2
   defaultAttack:
     offset: {x: 0, y: 0}
-    size: {x: 0, y: 0}
-    drawGizmos: 0
+    size: {x: 4, y: 2}
+    drawGizmos: 1
   enemyMask:
     serializedVersion: 2
     m_Bits: 8
@@ -3325,6 +3323,7 @@ GameObject:
   - component: {fileID: 2116729773}
   - component: {fileID: 2116729771}
   - component: {fileID: 2116729769}
+  - component: {fileID: 2116729775}
   - component: {fileID: 2116729774}
   m_Layer: 13
   m_Name: enemy
@@ -3560,6 +3559,19 @@ MonoBehaviour:
   moveSpeed: 0
   maxHealth: 4
   currentHealth: 0
+--- !u!114 &2116729775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116729766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7219ccf1abbfcc84491822e478ddd8f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EntityHealth
+  isDeath: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -71,7 +71,6 @@ public class PlayerBattle : MonoBehaviour
             ctx.canceled = true;
     }
 
-
     void Update()
     {
         if (movement.IsHovering)
@@ -121,7 +120,6 @@ public class PlayerBattle : MonoBehaviour
         if (gaugeDisplay != null)
             gaugeDisplay.SetGauge(dashGauge, dashGaugeMax);
     }
-
 
     public void SetHovering(bool value)
     {
@@ -211,24 +209,29 @@ public class PlayerBattle : MonoBehaviour
 
         atkCool = 0.5f;
 
-        var col = Physics2D.OverlapBoxAll(
-            (Vector2)transform.position + defaultAttack.offset,
+        Vector2 attackPosition = (Vector2)transform.position + defaultAttack.offset;
+
+        Collider2D[] targets = Physics2D.OverlapBoxAll(
+            attackPosition,
             defaultAttack.size,
-            0,
+            0f,
             enemyMask
         );
 
-        foreach (var target in col)
+        foreach (Collider2D target in targets)
         {
-            EntityHealth hp = target.GetComponent<EntityHealth>();
+            EntityHealth enemyHealth = target.GetComponentInParent<EntityHealth>();
 
-            if (hp != null)
-            {
-                hp.GetDamage(
-                    stat.GetResultValue("attackDamage"),
-                    health
-                );
-            }
+            if (enemyHealth == null)
+                continue;
+
+            if (enemyHealth == health || enemyHealth.isDeath)
+                continue;
+
+            enemyHealth.GetDamage(
+                stat.GetResultValue("attackDamage"),
+                health
+            );
         }
     }
 
