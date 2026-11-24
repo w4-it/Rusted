@@ -25,11 +25,15 @@ public class Jung1_QuestItemAppear : MonoBehaviour
         if(Jung1_mainPartsQuest1.QuestObject && !only1)
         {
             only1 = true;
+            texttinh.ClearText();
+            texttinh.textting("아래로 내려가 상자를 찾으세요!", 0.05f, 2f, true);
             RandomLocationItem();
             box.SetActive(true);
         }
         
     }
+
+    
 
     void RandomLocationItem()
     {
@@ -41,6 +45,8 @@ public class Jung1_QuestItemAppear : MonoBehaviour
             case 1: boxT.position = location[1].position; break;
         }
     }
+
+
 
 
 

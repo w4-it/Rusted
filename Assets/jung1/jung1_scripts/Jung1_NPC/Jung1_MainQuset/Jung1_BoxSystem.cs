@@ -26,9 +26,12 @@ public class Jung1_BoxSystem : MonoBehaviour
     {
         if(other.CompareTag("Player"))
         {
-            selected = false;
-            texttinh.ClearText();
-            texttinh.textting("거리가 멀어서 취소되었습니다.", 0.05f, 1.5f, true);
+            if(Jung1_mainPartsQuest1.QuestObject)
+            {
+                selected = false;
+                texttinh.ClearText();
+                texttinh.textting("거리가 멀어서 취소되었습니다.", 0.05f, 1.5f, true); 
+            }
         }
 
     }
@@ -36,9 +39,12 @@ public class Jung1_BoxSystem : MonoBehaviour
     void Update()
     {
         if(selected && !only1 && Keyboard.current.eKey.wasPressedThisFrame)
-        {
+        {   
+            selected = false;
+            Jung1_mainPartsQuest1.QuestObject = false;
             Goodjob();
         }
+
     }
 
 
@@ -47,7 +53,8 @@ public class Jung1_BoxSystem : MonoBehaviour
     {
         texttinh.ClearText();
         StartCoroutine(wait());
-        gameObject.SetActive(false);
+        GetComponent<SpriteRenderer>().enabled = false;
+        GetComponent<Collider2D>().enabled = false;
     }
 
     IEnumerator wait()
@@ -55,6 +62,9 @@ public class Jung1_BoxSystem : MonoBehaviour
         yield return texttinh.textting("상자를 찾았습니다!", 0.05f, 1.5f, true );
         texttinh.ClearText();
         texttinh.textting("다시 주인에게 돌려주러 가세요.", 0.05f, 1.5f, true);
+
+        Jung1_mainPartsQuest1.QuestClear = true;
+        Debug.Log("clear");
     }
 
 

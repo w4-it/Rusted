@@ -27,10 +27,28 @@ public class Jung1_NpcRandomSpwan : MonoBehaviour
     {
         List<Vector2> spawnPositions = CalculateSpawnPositions();
 
+        int wait = 0;
+        int boing = -1;
+
         foreach (Vector2 pos in spawnPositions)
         {   
-            int i = Random.Range(0, 3);
+            int i = Random.Range(0, 6);
+
+
+            if(i == boing) wait++;
+            else wait = 0;
+            
+            if(wait >= 2)
+            {
+                wait = 0;
+                while(i == boing)
+                {
+                    i = Random.Range(0, 6);
+                }
+            }
+
             Instantiate(npcPrefab[i], pos, Quaternion.identity);
+            boing = i;
         }
     }
 
