@@ -11,7 +11,7 @@ public class EnemyController : MonoBehaviour
     [Header("Combat")]
     [SerializeField] private float attackRange = 1.5f;
     [SerializeField] private float attackHeight = 1.5f;
-    [SerializeField] private float attackCooldown = 1.5f;
+    [SerializeField] protected float attackCooldown = 1.5f;
     [SerializeField] private int damage = 10;
 
     [Header("Wandering")]
@@ -19,8 +19,9 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float stopDistance = 0.2f;
     [SerializeField] private float wanderRadius = 3f;
 
-    private Rigidbody2D rb;
-    private EnemyDetection detection;
+    protected Rigidbody2D rb;
+    protected EnemyDetection detection;
+    protected EntityHealth health;
 
     private EnemyState currentState = EnemyState.Idle;
 
@@ -28,7 +29,7 @@ public class EnemyController : MonoBehaviour
     private float wanderTargetX;
 
     private float nextWanderTime;
-    private float nextAttackTime;
+    protected float nextAttackTime;
 
     private bool isDead;
 
@@ -36,9 +37,13 @@ public class EnemyController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         detection = GetComponent<EnemyDetection>();
+        health = GetComponent<EntityHealth>();
 
         startX = rb.position.x;
         wanderTargetX = startX;
+
+        if (health != null)
+            health.OnDeath(ctx => Die());
     }
 
     private void Update()
@@ -98,17 +103,11 @@ public class EnemyController : MonoBehaviour
                 break;
 
             case EnemyState.Detected:
-                if (detection.Target != null)
-                {
-                    MoveHorizontal(
-                        detection.Target.position.x,
-                        moveSpeed
-                    );
-                }
-                else
-                {
-                    StopHorizontal();
-                }
+                Chase();
+                break;
+
+            case EnemyState.Attack:
+                OnAttackMove();
                 break;
 
             default:
@@ -135,11 +134,14 @@ public class EnemyController : MonoBehaviour
         nextWanderTime = Time.time + wanderInterval;
     }
 
-    private void MoveHorizontal(float destinationX, float speed)
+    private void MoveHorizontal(float destinationX, float speed, float minDistance = -1f)
     {
         float difference = destinationX - rb.position.x;
 
-        if (Mathf.Abs(difference) <= stopDistance)
+        if (minDistance < 0f)
+            minDistance = stopDistance;
+
+        if (Mathf.Abs(difference) <= minDistance)
         {
             StopHorizontal();
             return;
@@ -155,7 +157,7 @@ public class EnemyController : MonoBehaviour
         );
     }
 
-    private void StopHorizontal()
+    protected void StopHorizontal()
     {
         rb.linearVelocity = new Vector2(
             0f,
@@ -163,7 +165,7 @@ public class EnemyController : MonoBehaviour
         );
     }
 
-    private void SetFacingDirection(bool right)
+    protected void SetFacingDirection(bool right)
     {
         Vector3 scale = transform.localScale;
 
@@ -172,10 +174,24 @@ public class EnemyController : MonoBehaviour
         transform.localScale = scale;
     }
 
-    private void Attack()
+    protected virtual void OnAttackMove()
     {
-        StopHorizontal();
+        Chase();
+    }
 
+    protected void Chase()
+    {
+        if (detection.Target == null)
+        {
+            StopHorizontal();
+            return;
+        }
+
+        MoveHorizontal(detection.Target.position.x, moveSpeed, 0.05f);
+    }
+
+    protected virtual void Attack()
+    {
         if (Time.time < nextAttackTime)
             return;
 
@@ -204,6 +220,7 @@ public class EnemyController : MonoBehaviour
         currentState = EnemyState.Dead;
 
         StopHorizontal();
+        rb.simulated = false;
 
         Destroy(gameObject, 1f);
     }

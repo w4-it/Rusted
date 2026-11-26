@@ -48,12 +48,17 @@ public class EnemyCollision : MonoBehaviour
         if (enemyTransform == null)
             return;
 
-        if (isInvulnerable || entityHealth == null)
-            return;
-
         EntityHealth enemyHealth = enemyTransform.GetComponentInParent<EntityHealth>();
 
-        entityHealth.GetDamage(damage, enemyHealth);
+        TakeHit(damage, enemyHealth);
+    }
+
+    public bool TakeHit(int hitDamage, EntityHealth attacker)
+    {
+        if (isInvulnerable || entityHealth == null)
+            return false;
+
+        entityHealth.GetDamage(hitDamage, attacker);
 
         nextDamageTime = Time.time + damageInterval;
 
@@ -63,6 +68,8 @@ public class EnemyCollision : MonoBehaviour
         }
 
         invulnerabilityCoroutine = StartCoroutine(InvulnerabilityEffect());
+
+        return true;
     }
 
     IEnumerator InvulnerabilityEffect()

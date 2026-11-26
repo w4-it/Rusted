@@ -1,5 +1,6 @@
 
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
@@ -144,7 +145,7 @@ public class PlayerBattle : MonoBehaviour
             return;
 
         if (direction.y < 0 && movement.OnGround())
-            return;
+            direction = new Vector2(direction.x >= 0 ? 1 : -1, 0);
 
         movement.SetHovering(false);
 
@@ -202,21 +203,34 @@ public class PlayerBattle : MonoBehaviour
         return true;
     }
 
-    public void Attack()
+    public bool Attack(Vector2 dir)
     {
         if (atkCool > 0)
-            return;
+            return false;
 
         atkCool = 0.5f;
 
-        Vector2 attackPosition = (Vector2)transform.position + defaultAttack.offset;
+        Vector2 offset = defaultAttack.offset;
+        Vector2 size = defaultAttack.size;
+
+        if (size == Vector2.zero)
+        {
+            offset = new Vector2(1f, 0f);
+            size = new Vector2(1.5f, 1.2f);
+        }
+
+        offset.x *= dir.x >= 0 ? 1 : -1;
+
+        int mask = enemyMask.value == 0 ? ~0 : enemyMask.value;
 
         Collider2D[] targets = Physics2D.OverlapBoxAll(
-            attackPosition,
-            defaultAttack.size,
+            (Vector2)transform.position + offset,
+            size,
             0f,
-            enemyMask
+            mask
         );
+
+        List<EntityHealth> hitList = new List<EntityHealth>();
 
         foreach (Collider2D target in targets)
         {
@@ -228,11 +242,18 @@ public class PlayerBattle : MonoBehaviour
             if (enemyHealth == health || enemyHealth.isDeath)
                 continue;
 
+            if (hitList.Contains(enemyHealth))
+                continue;
+
+            hitList.Add(enemyHealth);
+
             enemyHealth.GetDamage(
                 stat.GetResultValue("attackDamage"),
                 health
             );
         }
+
+        return true;
     }
 
     public void Skill1()

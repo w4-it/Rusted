@@ -7,15 +7,16 @@ public class PlayerInput : MonoBehaviour
     PlayerMovement movement;
     PlayerBattle battle;
     PlayerAnimater animater;
+    Camera cam;
 
     public Vector2 axis;
-    float verticalInput;
 
     void Awake()
     {
         movement = GetComponent<PlayerMovement>();
         battle = GetComponent<PlayerBattle>();
         animater = GetComponent<PlayerAnimater>();
+        cam = Camera.main;
     }
 
     public void OnMove(InputValue value)
@@ -24,7 +25,6 @@ public class PlayerInput : MonoBehaviour
         Vector2 axis_ = value.Get<Vector2>();
 
         axis = new Vector2(axis_.x, 0);
-        verticalInput = axis_.y;
 
         battle.SetHovering(axis_.y > 0.5f);
 
@@ -44,21 +44,41 @@ public class PlayerInput : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            OnAttack();
+    }
+
     public void OnAttack()
     {
-        battle.Attack();
+        Vector2 dir = GetMouseDir();
+
+        if (battle.Attack(dir))
+            animater.Face(dir.x);
     }
 
     public void OnDash()
     {
-        if (verticalInput < -0.5f)
-        {
-            battle.Dash(Vector2.down);
-        }
-        else
-        {
-            battle.Dash(Vector2.right * (int)animater.direction);
-        }
+        battle.Dash(GetMouseDir());
+    }
+
+    Vector2 GetMouseDir()
+    {
+        float face = animater.direction == 0 ? 1 : (int)animater.direction;
+        Vector2 fallback = Vector2.right * face;
+
+        if(cam == null) cam = Camera.main;
+        if (Mouse.current == null || cam == null)
+            return fallback;
+
+        Vector2 mouse = cam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        Vector2 dir = mouse - (Vector2)transform.position;
+
+        if (dir.sqrMagnitude < 0.04f)
+            return fallback;
+
+        return dir.normalized;
     }
 
     public void OnHovering(InputValue value)

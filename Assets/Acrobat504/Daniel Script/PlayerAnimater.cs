@@ -42,6 +42,16 @@ public class PlayerAnimater : MonoBehaviour
         }
     }
 
+    public void Face(float dirX)
+    {
+        if (Mathf.Abs(dirX) < 0.01f)
+            return;
+
+        direction = dirX > 0 ? 1 : -1;
+
+        transform.localScale = new Vector2(Mathf.Abs(transform.localScale.x) * -direction, transform.localScale.y);
+    }
+
     public void SetAirState(float velocityY, bool grounded)
     {
         animator.SetFloat("velocityY", velocityY);
