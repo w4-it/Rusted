@@ -6,7 +6,6 @@ TagManager:
   tags:
   - Enemy
   - ground
-  tags: []
   layers:
   - Default
   - TransparentFX
@@ -40,13 +39,16 @@ TagManager:
   - 
   - 
   - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
   m_SortingLayers:
+  - name: background1
+    uniqueID: 231664377
+    locked: 0
+  - name: background
+    uniqueID: 1109002015
+    locked: 0
+  - name: Taile
+    uniqueID: 2032863585
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
