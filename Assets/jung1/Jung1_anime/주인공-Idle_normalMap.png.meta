@@ -1,37 +1,37 @@
 fileFormatVersion: 2
-guid: 1f5c8341a81b0d44fab0bb9922eeffa6
+guid: b62ebb38c77e4084f9c81aaf5b9af702
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1074660228366588853
-    second: -Idle_0
+      213: -4049373096978666944
+    second: "\uC8FC\uC778\uACF5-Idle_normalMap_0"
   - first:
-      213: 58867171574333911
-    second: -Idle_1
+      213: -8439601169090109303
+    second: "\uC8FC\uC778\uACF5-Idle_normalMap_1"
   - first:
-      213: -2284223944822938551
-    second: -Idle_2
+      213: -8766987074466643515
+    second: "\uC8FC\uC778\uACF5-Idle_normalMap_2"
   - first:
-      213: -8451156811721956374
-    second: -Idle_3
+      213: -6484119846211660751
+    second: "\uC8FC\uC778\uACF5-Idle_normalMap_3"
   - first:
-      213: 8250769036338382390
-    second: -Idle_4
+      213: 2770314736393155943
+    second: "\uC8FC\uC778\uACF5-Idle_normalMap_4"
   - first:
-      213: 1100886890274873338
-    second: -Idle_5
+      213: 1161837294362684349
+    second: "\uC8FC\uC778\uACF5-Idle_normalMap_5"
   - first:
-      213: 2909232051821098947
-    second: -Idle_6
+      213: 6318362334840981958
+    second: "\uC8FC\uC778\uACF5-Idle_normalMap_6"
   - first:
-      213: 4371965208450834045
-    second: -Idle_7
+      213: 3790038277270558898
+    second: "\uC8FC\uC778\uACF5-Idle_normalMap_7"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 0
-    sRGBTexture: 1
+    enableMipMap: 1
+    sRGBTexture: 0
     linearTexture: 0
     fadeOut: 0
     borderMipMap: 0
@@ -68,7 +68,7 @@ TextureImporter:
   lightmap: 0
   compressionQuality: 50
   spriteMode: 2
-  spriteExtrude: 0
+  spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
@@ -76,9 +76,9 @@ TextureImporter:
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 1
+  alphaIsTransparency: 0
   spriteTessellationDetail: -1
-  textureType: 8
+  textureType: 1
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1
@@ -121,7 +121,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: -Idle_0
+      name: "\uC8FC\uC778\uACF5-Idle_normalMap_0"
       rect:
         serializedVersion: 2
         x: 0
@@ -136,14 +136,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b4428f1573a0611f0800000000000000
-      internalID: -1074660228366588853
+      spriteID: 04a209f6f9cbdc7c0800000000000000
+      internalID: -4049373096978666944
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Idle_1
+      name: "\uC8FC\uC778\uACF5-Idle_normalMap_1"
       rect:
         serializedVersion: 2
         x: 640
@@ -158,14 +158,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7d1ce92716321d000800000000000000
-      internalID: 58867171574333911
+      spriteID: 980a96e937380ea80800000000000000
+      internalID: -8439601169090109303
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Idle_2
+      name: "\uC8FC\uC778\uACF5-Idle_normalMap_2"
       rect:
         serializedVersion: 2
         x: 1280
@@ -180,14 +180,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 944236dac6ecc40e0800000000000000
-      internalID: -2284223944822938551
+      spriteID: 5c189fb84b7655680800000000000000
+      internalID: -8766987074466643515
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Idle_3
+      name: "\uC8FC\uC778\uACF5-Idle_normalMap_3"
       rect:
         serializedVersion: 2
         x: 1920
@@ -202,14 +202,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ae3a038e7a577ba80800000000000000
-      internalID: -8451156811721956374
+      spriteID: 1345e7daa57c306a0800000000000000
+      internalID: -6484119846211660751
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Idle_4
+      name: "\uC8FC\uC778\uACF5-Idle_normalMap_4"
       rect:
         serializedVersion: 2
         x: 2560
@@ -224,14 +224,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 636cdbe59be908270800000000000000
-      internalID: 8250769036338382390
+      spriteID: 7657eb23392227620800000000000000
+      internalID: 2770314736393155943
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Idle_5
+      name: "\uC8FC\uC778\uACF5-Idle_normalMap_5"
       rect:
         serializedVersion: 2
         x: 3200
@@ -246,14 +246,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: affd7b04bc2274f00800000000000000
-      internalID: 1100886890274873338
+      spriteID: dbbe9411ddcaf1010800000000000000
+      internalID: 1161837294362684349
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Idle_6
+      name: "\uC8FC\uC778\uACF5-Idle_normalMap_6"
       rect:
         serializedVersion: 2
         x: 3840
@@ -268,14 +268,14 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3c73af9232baf5820800000000000000
-      internalID: 2909232051821098947
+      spriteID: 6c9876241155fa750800000000000000
+      internalID: 6318362334840981958
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: -Idle_7
+      name: "\uC8FC\uC778\uACF5-Idle_normalMap_7"
       rect:
         serializedVersion: 2
         x: 4480
@@ -290,8 +290,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d7e141481375cac30800000000000000
-      internalID: 4371965208450834045
+      spriteID: 2b858d19bbbe89430800000000000000
+      internalID: 3790038277270558898
       vertices: []
       indices: 
       edges: []
@@ -300,7 +300,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 1e28b0496cdfe3547948551291e9b89b
+    spriteID: 2ee444cb80e55b94b9ac231ed7038f68
     internalID: 0
     vertices: []
     indices: 
@@ -312,14 +312,14 @@ TextureImporter:
       - key: SpriteEditor.SliceSettings
         value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":640.0,"y":640.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      -Idle_0: -1074660228366588853
-      -Idle_1: 58867171574333911
-      -Idle_2: -2284223944822938551
-      -Idle_3: -8451156811721956374
-      -Idle_4: 8250769036338382390
-      -Idle_5: 1100886890274873338
-      -Idle_6: 2909232051821098947
-      -Idle_7: 4371965208450834045
+      "\uC8FC\uC778\uACF5-Idle_normalMap_0": -4049373096978666944
+      "\uC8FC\uC778\uACF5-Idle_normalMap_1": -8439601169090109303
+      "\uC8FC\uC778\uACF5-Idle_normalMap_2": -8766987074466643515
+      "\uC8FC\uC778\uACF5-Idle_normalMap_3": -6484119846211660751
+      "\uC8FC\uC778\uACF5-Idle_normalMap_4": 2770314736393155943
+      "\uC8FC\uC778\uACF5-Idle_normalMap_5": 1161837294362684349
+      "\uC8FC\uC778\uACF5-Idle_normalMap_6": 6318362334840981958
+      "\uC8FC\uC778\uACF5-Idle_normalMap_7": 3790038277270558898
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
