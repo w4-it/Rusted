@@ -105,7 +105,7 @@ public class PlayerMovement : MonoBehaviour
         {
             PlayerBattle battle = GetComponent<PlayerBattle>();
 
-            if (!battle.UseJumpGauge(50f))
+            if (battle != null && !battle.UseJumpGauge())
                 return false;
         }
 

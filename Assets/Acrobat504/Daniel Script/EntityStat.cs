@@ -18,6 +18,8 @@ public class EntityStat : MonoBehaviour
 
     public List<Buf> bufs = new();
 
+    public event Action<string> OnStatChanged;
+
     public struct Buf
     {
         public string key;
@@ -43,6 +45,20 @@ public class EntityStat : MonoBehaviour
         new StatValue { Key = "hurtDamage", Value = 0 },
         new StatValue { Key = "atkSpeed", Value = 0 },
         new StatValue { Key = "moveSpeed", Value = 0 },
+        new StatValue { Key = "gaugeSegment", Value = 2 },
+    };
+
+    static readonly StatValue[] requiredStat =
+    {
+        new StatValue { Key = "attackDamage", Value = 5 },
+        new StatValue { Key = "defense", Value = 0 },
+        new StatValue { Key = "increaseDamage", Value = 0 },
+        new StatValue { Key = "critPer", Value = 3 },
+        new StatValue { Key = "critMul", Value = 0 },
+        new StatValue { Key = "hurtDamage", Value = 0 },
+        new StatValue { Key = "atkSpeed", Value = 0 },
+        new StatValue { Key = "moveSpeed", Value = 0 },
+        new StatValue { Key = "gaugeSegment", Value = 2 },
     };
 
     public float attackDamage, defense, increaseDamage;
@@ -57,27 +73,47 @@ public class EntityStat : MonoBehaviour
     void Awake()
     {
         foreach (StatValue val in defaultStat)
-        {
             baseValue[val.Key] = val.Value;
-            Calc(val.Key);
+
+        foreach (StatValue val in requiredStat)
+        {
+            if (!baseValue.ContainsKey(val.Key))
+                baseValue[val.Key] = val.Value;
         }
+
+        foreach (string key in new List<string>(baseValue.Keys))
+            Calc(key);
 
         currentHealth = maxHealth;
     }
 
     public float GetResultValue(string key)
     {
-        return resultValue[key];
+        if (resultValue.TryGetValue(key, out float value))
+            return value;
+
+        if (!baseValue.ContainsKey(key))
+            baseValue[key] = 0f;
+
+        return Calc(key);
     }
 
     public float GetBaseValue(string key)
     {
-        return baseValue[key];
+        return baseValue.TryGetValue(key, out float value) ? value : 0f;
+    }
+
+    public void SetBaseValue(string key, float value)
+    {
+        baseValue[key] = value;
+        Calc(key);
     }
 
     public float Calc(string key)
     {
-        float value = baseValue[key];
+        if (!baseValue.TryGetValue(key, out float value))
+            value = baseValue[key] = 0f;
+
         float increase = 100;
 
         foreach (Buf buf in bufs)
@@ -105,7 +141,32 @@ public class EntityStat : MonoBehaviour
             }
         }
 
-        return resultValue[key] = value * increase * 0.01f;
+        float result = resultValue[key] = value * increase * 0.01f;
+
+        OnStatChanged?.Invoke(key);
+
+        return result;
+    }
+
+    public Buf AddBuf(string key, MathType mathType, float value)
+    {
+        Buf buf = new Buf
+        {
+            key = key,
+            mathType = mathType,
+            value = value
+        };
+
+        bufs.Add(buf);
+        Calc(key);
+
+        return buf;
+    }
+
+    public void RemoveBuf(Buf buf)
+    {
+        if (bufs.Remove(buf))
+            Calc(buf.key);
     }
 
     public void TakeDamage(int damage)

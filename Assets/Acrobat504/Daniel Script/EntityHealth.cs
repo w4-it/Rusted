@@ -8,7 +8,7 @@ public class EntityHealth : MonoBehaviour
 
     public bool isDeath;
 
-    public struct Context
+    public class Context
     {
         public float damage;
         public EntityHealth attacker;

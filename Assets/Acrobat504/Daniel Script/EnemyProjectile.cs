@@ -1,7 +1,6 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(Collider2D))]
 public class EnemyProjectile : MonoBehaviour
 {
     [SerializeField] float speed = 8f;
@@ -17,8 +16,18 @@ public class EnemyProjectile : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         rb.bodyType = RigidbodyType2D.Kinematic;
         rb.gravityScale = 0f;
+        rb.useFullKinematicContacts = true;
 
-        GetComponent<Collider2D>().isTrigger = true;
+        Collider2D col = GetComponent<Collider2D>();
+
+        if (col == null)
+        {
+            CircleCollider2D circle = gameObject.AddComponent<CircleCollider2D>();
+            circle.radius = 0.2f;
+            col = circle;
+        }
+
+        col.isTrigger = true;
     }
 
     public void Init(Vector2 dir, EntityHealth owner, int dmg)
@@ -43,7 +52,7 @@ public class EnemyProjectile : MonoBehaviour
 
         if (player != null)
         {
-            if (player.inDash) return;
+            if (player.inDash || player.IsInvincible) return;
 
             bool hurt = true;
             EnemyCollision hit = player.GetComponent<EnemyCollision>();
@@ -58,7 +67,8 @@ public class EnemyProjectile : MonoBehaviour
         }
 
         if (other.isTrigger) return;
-        if (other.GetComponentInParent<EntityHealth>() != null) return;
+
+        if (owner != null && other.GetComponentInParent<EntityHealth>() == owner) return;
 
         Break();
     }

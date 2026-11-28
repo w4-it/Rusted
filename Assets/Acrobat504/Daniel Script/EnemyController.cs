@@ -14,10 +14,19 @@ public class EnemyController : MonoBehaviour
     [SerializeField] protected float attackCooldown = 1.5f;
     [SerializeField] private int damage = 10;
 
+    [Header("Stagger")]
+    [Tooltip("피격 시 이동과 공격이 멈추는 그로기 시간(초). 0이면 사용하지 않는다.")]
+    [SerializeField] private float staggerTime = 0.35f;
+
     [Header("Wandering")]
     [SerializeField] private float wanderInterval = 2f;
     [SerializeField] private float stopDistance = 0.2f;
     [SerializeField] private float wanderRadius = 3f;
+
+    [Header("Facing")]
+    [Tooltip("스프라이트 원본(Scale X가 양수인 상태)이 오른쪽을 보고 그려져 있으면 체크하세요.\n" +
+             "왼쪽을 보고 그려져 있으면 체크 해제 (현재 적 아트 기준 기본값).")]
+    [SerializeField] private bool spriteFacesRight = false;
 
     protected Rigidbody2D rb;
     protected EnemyDetection detection;
@@ -33,6 +42,15 @@ public class EnemyController : MonoBehaviour
 
     private bool isDead;
 
+    private float desiredFacing = 1f;
+
+    private float staggerEndTime;
+
+    public bool IsStaggered
+    {
+        get { return Time.time < staggerEndTime; }
+    }
+
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -42,8 +60,40 @@ public class EnemyController : MonoBehaviour
         startX = rb.position.x;
         wanderTargetX = startX;
 
+        desiredFacing = transform.localScale.x < 0f ? -1f : 1f;
+
         if (health != null)
+        {
             health.OnDeath(ctx => Die());
+            health.OnDamage(ctx => OnStaggerHit(ctx));
+        }
+    }
+
+    private void OnStaggerHit(EntityHealth.Context ctx)
+    {
+        if (isDead || ctx.canceled)
+            return;
+
+        Stagger(staggerTime);
+    }
+
+    public void Stagger(float time)
+    {
+        if (isDead || time <= 0f)
+            return;
+
+        float end = Time.time + time;
+
+        if (end > staggerEndTime)
+            staggerEndTime = end;
+
+        StopHorizontal();
+
+        OnStaggered();
+    }
+
+    protected virtual void OnStaggered()
+    {
     }
 
     private void Update()
@@ -69,13 +119,11 @@ public class EnemyController : MonoBehaviour
 
         if (detection.IsDetected)
         {
-            currentState =
-                xDistance <= attackRange &&
-                yDistance <= attackHeight
+            currentState = IsInAttackRange(xDistance, yDistance)
                 ? EnemyState.Attack
                 : EnemyState.Detected;
 
-            if (currentState == EnemyState.Attack)
+            if (currentState == EnemyState.Attack && !IsStaggered)
             {
                 Attack();
             }
@@ -95,6 +143,27 @@ public class EnemyController : MonoBehaviour
     {
         if (isDead)
             return;
+
+        if (IsStaggered)
+        {
+            StopHorizontal();
+            return;
+        }
+
+        if (!CanMove())
+        {
+            StopHorizontal();
+            return;
+        }
+
+        if (IsStationary)
+        {
+            if (detection.IsDetected)
+                FaceTarget();
+
+            StopHorizontal();
+            return;
+        }
 
         switch (currentState)
         {
@@ -141,15 +210,16 @@ public class EnemyController : MonoBehaviour
         if (minDistance < 0f)
             minDistance = stopDistance;
 
+        float direction = Mathf.Sign(difference);
+
+        if (direction != 0f)
+            SetFacingDirection(direction > 0);
+
         if (Mathf.Abs(difference) <= minDistance)
         {
             StopHorizontal();
             return;
         }
-
-        float direction = Mathf.Sign(difference);
-
-        SetFacingDirection(direction > 0);
 
         rb.linearVelocity = new Vector2(
             direction * speed,
@@ -167,16 +237,59 @@ public class EnemyController : MonoBehaviour
 
     protected void SetFacingDirection(bool right)
     {
+        desiredFacing = (right == spriteFacesRight) ? 1f : -1f;
+    }
+
+    private void LateUpdate()
+    {
+        if (isDead)
+            return;
+
         Vector3 scale = transform.localScale;
 
-        scale.x = Mathf.Abs(scale.x) * (right ? 1f : -1f);
+        float targetX = Mathf.Abs(scale.x) * desiredFacing;
 
-        transform.localScale = scale;
+        if (!Mathf.Approximately(scale.x, targetX))
+        {
+            scale.x = targetX;
+            transform.localScale = scale;
+        }
+    }
+
+    protected virtual bool CanMove()
+    {
+        return true;
+    }
+
+    protected virtual bool IsStationary
+    {
+        get { return false; }
+    }
+
+    protected virtual bool IsInAttackRange(float xDistance, float yDistance)
+    {
+        return xDistance <= attackRange && yDistance <= attackHeight;
+    }
+
+    protected virtual float DestroyDelay
+    {
+        get { return 1f; }
     }
 
     protected virtual void OnAttackMove()
     {
-        Chase();
+        FaceTarget();
+        StopHorizontal();
+    }
+
+    protected void FaceTarget()
+    {
+        Transform target = detection.Target;
+
+        if (target == null)
+            return;
+
+        SetFacingDirection(target.position.x > rb.position.x);
     }
 
     protected void Chase()
@@ -211,7 +324,7 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    public void Die()
+    public virtual void Die()
     {
         if (isDead)
             return;
@@ -222,6 +335,6 @@ public class EnemyController : MonoBehaviour
         StopHorizontal();
         rb.simulated = false;
 
-        Destroy(gameObject, 1f);
+        Destroy(gameObject, DestroyDelay);
     }
 }

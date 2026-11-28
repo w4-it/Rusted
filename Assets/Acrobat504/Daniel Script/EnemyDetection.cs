@@ -16,21 +16,29 @@ public class EnemyDetection : MonoBehaviour
     [Header("Direction Settings")]
     [SerializeField] private bool detectBelow = false;
 
+    [Header("Line of Sight")]
+    [SerializeField] private bool requireLineOfSight = false;
+    [SerializeField] private LayerMask obstacleMask;
+
     public Transform Target => target;
+
+    public float DetectionDistance => detectionDistance;
+    public float SuspicionDistance => suspicionDistance;
 
     public bool IsSuspicious { get; private set; }
     public bool IsDetected { get; private set; }
 
-    private Vector2 Origin =>
+    protected Vector2 Origin =>
         detectionOrigin != null
             ? detectionOrigin.position
             : transform.position;
 
-    private void Update()
+    protected virtual void Update()
     {
         if (target == null)
         {
             IsSuspicious = false;
+            IsDetected = false;
             return;
         }
 
@@ -44,7 +52,7 @@ public class EnemyDetection : MonoBehaviour
             detectionDistance
         );
 
-        if (detected)
+        if (detected && (!requireLineOfSight || HasLineOfSight(target.position)))
         {
             IsDetected = true;
         }
@@ -55,7 +63,7 @@ public class EnemyDetection : MonoBehaviour
         }
     }
 
-    private bool IsInsideRange(Vector2 targetPosition, float radius)
+    protected bool IsInsideRange(Vector2 targetPosition, float radius)
     {
         Vector2 offset = targetPosition - Origin;
 
@@ -66,6 +74,31 @@ public class EnemyDetection : MonoBehaviour
         }
 
         return offset.sqrMagnitude <= radius * radius;
+    }
+
+    protected bool HasLineOfSight(Vector2 targetPosition)
+    {
+        Vector2 origin = Origin;
+        Vector2 offset = targetPosition - origin;
+        float distance = offset.magnitude;
+
+        if (distance <= 0.01f)
+            return true;
+
+        RaycastHit2D hit = Physics2D.Raycast(
+            origin,
+            offset / distance,
+            distance,
+            obstacleMask
+        );
+
+        return hit.collider == null;
+    }
+
+    protected void SetDetectionRanges(float suspicion, float detect)
+    {
+        suspicionDistance = Mathf.Max(0f, suspicion);
+        detectionDistance = Mathf.Clamp(detect, 0f, suspicionDistance);
     }
 
     private void OnValidate()
@@ -79,7 +112,7 @@ public class EnemyDetection : MonoBehaviour
         );
     }
 
-    private void OnDrawGizmosSelected()
+    protected virtual void OnDrawGizmosSelected()
     {
         Vector2 origin = Origin;
 
@@ -94,6 +127,14 @@ public class EnemyDetection : MonoBehaviour
             detectionDistance,
             Color.red
         );
+
+        if (requireLineOfSight && target != null)
+        {
+            bool blocked = !HasLineOfSight(target.position);
+
+            Gizmos.color = blocked ? Color.gray : Color.green;
+            Gizmos.DrawLine(origin, target.position);
+        }
     }
 
     private void DrawDetectionRange(

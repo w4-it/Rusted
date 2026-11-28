@@ -65,7 +65,26 @@ public class PlayerAnimater : MonoBehaviour
 
     public void Jump()
     {
-        animator.SetTrigger("Jump");
+        if (animator != null)
+            animator.SetTrigger("Jump");
+    }
+
+    public void Attack()
+    {
+        if (animator != null)
+            animator.SetTrigger("Attack");
+    }
+
+    public void Hit()
+    {
+        if (animator != null)
+            animator.SetTrigger("Hit");
+    }
+
+    public void Dead()
+    {
+        if (animator != null)
+            animator.SetTrigger("Dead");
     }
 
     public void Play(string id)

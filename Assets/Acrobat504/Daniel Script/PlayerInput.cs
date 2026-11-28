@@ -27,8 +27,6 @@ public class PlayerInput : MonoBehaviour
         axis = new Vector2(axis_.x, 0);
 
         battle.SetHovering(axis_.y > 0.5f);
-
-        animater.Play("walk");
     }
 
     public bool HasAxis()
@@ -40,22 +38,21 @@ public class PlayerInput : MonoBehaviour
     {
         if (movement.Jump())
         {
-            animater.Play("jump");
+            animater.Jump();
         }
-    }
-
-    void Update()
-    {
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
-            OnAttack();
     }
 
     public void OnAttack()
     {
         Vector2 dir = GetMouseDir();
 
+        Debug.Log("[입력] 공격 입력 들어옴");
+
         if (battle.Attack(dir))
+        {
             animater.Face(dir.x);
+            animater.Attack();
+        }
     }
 
     public void OnDash()
