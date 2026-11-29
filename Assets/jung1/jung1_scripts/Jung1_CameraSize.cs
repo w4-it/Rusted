@@ -21,6 +21,7 @@ public class Jung1_CameraSize : MonoBehaviour
     {
         
         if (!other.CompareTag("Player")) return;
+        
         currentCameraSize = MainCamera.Lens.OrthographicSize;
 
 
@@ -32,6 +33,7 @@ public class Jung1_CameraSize : MonoBehaviour
                 wait = null;
             }
 
+            Debug.Log("detected");
             wait = StartCoroutine(sizeControll(currentCameraSize, maximumCameraSize));
         }
         /*else if (other.CompareTag("Player"))
@@ -73,7 +75,8 @@ public class Jung1_CameraSize : MonoBehaviour
 
     IEnumerator sizeControll(float start, float target)
     { 
-         
+
+
         float time = 0f;
 
 

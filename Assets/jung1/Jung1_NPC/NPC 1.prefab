@@ -79,8 +79,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 1109002015
+  m_SortingLayer: -2
   m_SortingOrder: -3
   m_MaskInteraction: 0
   m_Sprite: {fileID: 6702942874196078508, guid: abc8fac81b79d054e89cd5aab9ee106a, type: 3}
@@ -132,7 +132,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 2.02, y: 4.02}
+    oldSize: {x: 0.84166664, y: 1.675}
     newSize: {x: 1, y: 2}
     adaptiveTilingThreshold: 0.5
     drawMode: 0

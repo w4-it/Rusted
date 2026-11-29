@@ -86,8 +86,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 1109002015
+  m_SortingLayer: -2
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 5833498244175051648, guid: 864834b5aa6c33340a1653f8a9c3d5c7, type: 3}
@@ -95,7 +95,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 6.4062567, y: 6.4000006}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -142,6 +142,8 @@ MonoBehaviour:
   attackCooldown: 1.5
   damage: 10
   staggerTime: 0.35
+  knockbackTime: 0.18
+  knockbackResistance: 1
   wanderInterval: 2
   stopDistance: 0.2
   wanderRadius: 3
@@ -308,7 +310,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 6.4062567, y: 6.4000006}
-    newSize: {x: 1, y: 1}
+    newSize: {x: 6.4062567, y: 6.4000006}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -393,8 +395,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 1109002015
+  m_SortingLayer: -2
   m_SortingOrder: 50
   m_MaskInteraction: 0
   m_Sprite: {fileID: -4357767963596271311, guid: 32521a4ddfa2080a9d92f574bdd238a9, type: 3}

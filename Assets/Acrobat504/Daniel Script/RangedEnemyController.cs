@@ -44,11 +44,11 @@ public class RangedEnemyController : EnemyController
     [SerializeField] private float fireTime = 0.4f;
     [SerializeField] private float hitTime = 0.3f;
     [SerializeField] private float deadTime = 1f;
-
     Animator animator;
     Coroutine routine;
     bool busy;
     bool dead;
+    
 
     void Start()
     {
@@ -93,6 +93,12 @@ public class RangedEnemyController : EnemyController
             StopCoroutine(routine);
 
         Play(deadState);
+
+        //int i = Random.Range(0, 5);
+
+        
+        Jung1_partsDrop.DropEvent(transform);
+        
 
         base.Die();
     }

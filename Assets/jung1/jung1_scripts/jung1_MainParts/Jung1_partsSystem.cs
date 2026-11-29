@@ -17,9 +17,9 @@ public class Jung1_partsSystem : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if(other.CompareTag("Player") && other.CompareTag("ground"))
+        if(other.CompareTag("Player"))
         {
-            Debug.Log("detectded");
+            
         }
     }
 
