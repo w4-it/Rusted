@@ -1,26 +1,51 @@
 using UnityEngine;
 using System.Collections;
+using Unity.Cinemachine;
 
 
 public class Jung1_CameraSize : MonoBehaviour
 {
-    public Camera MainCamera;
-    private bool inside;
+    public CinemachineCamera MainCamera;
+    //public Camera MainCamera;
+    private static bool inside;
     [SerializeField]
-    public int cameraSize = 10;
     public float speed = 1f;
+    public float targetSize = 15f;
+    private Coroutine wait;
+    public float currentCameraSize = 7f;
 
 
     void OnTriggerEnter2D(Collider2D other)
     {
+        
+        if (!other.CompareTag("Player")) return;
+        currentCameraSize = MainCamera.Lens.OrthographicSize;
+
+
         if (other.CompareTag("Player") && !inside)
-        {
-            StartCoroutine(sizeControll(5f, 10f));
+        {   
+
+
+            if (wait != null)
+            {
+                StopCoroutine(wait);
+                wait = null;
+            }
+
+            wait = StartCoroutine(sizeControll(currentCameraSize, 15f));
             inside = true;
         }
         else if (other.CompareTag("Player") && inside)
-        {
-            StartCoroutine(sizeControll(10f, 5f));
+        {   
+
+            if (wait != null)
+            {
+                StopCoroutine(wait);
+                wait = null;
+            }
+
+
+            wait = StartCoroutine(sizeControll(currentCameraSize, 7f));
             inside = false;
             Debug.Log("Undetected");
         }
@@ -36,15 +61,17 @@ public class Jung1_CameraSize : MonoBehaviour
         while(time < speed)
         {   
             time += Time.deltaTime;
-            MainCamera.orthographicSize = Mathf.Lerp
+            MainCamera.Lens.OrthographicSize = Mathf.Lerp
             (start,
             target,
             time / speed);
+
+            
 
             yield return null;
         
         }
 
-        MainCamera.orthographicSize = target;
+        MainCamera.Lens.OrthographicSize = target;
     }
 }

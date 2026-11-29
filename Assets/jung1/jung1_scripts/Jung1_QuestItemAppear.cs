@@ -1,0 +1,37 @@
+using UnityEngine;
+
+public class Jung1_QuestItemAppear : MonoBehaviour
+{
+    public bool only1;
+    public Transform[] location;
+    public GameObject box;
+
+    void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+
+        for(int i = 0; i < location.Length ; i++)
+        {   
+            if(location[i] != null)
+            Gizmos.DrawWireCube(location[i].position, new Vector2(1f,1f));
+        }
+    }
+
+    void Start()
+    {
+        
+    }
+
+
+    void Update()
+    {
+        if(Jung1_mainPartsQuest1.QuestObject)
+        box.SetActive(true);
+    }
+
+
+
+
+
+
+}

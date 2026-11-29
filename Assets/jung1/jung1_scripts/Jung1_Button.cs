@@ -2,20 +2,24 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class Jung1_Button : MonoBehaviour
-{   
+{
     public Jung1_Texttinh Textting;
     public bool isButton;
     public GameObject door;
-    public bool only1 = true; //¹®ÀÌ ¿­·È´ÂÁE´İÇû´ÂÁEÆÇ´ÜÇÏ´Â º¯¼E
+    public bool only1 = true; //ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½È´ï¿½ï¿½ï¿½Eï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Eï¿½Ç´ï¿½ï¿½Ï´ï¿½ ï¿½ï¿½ï¿½ï¿½E
+    public SpriteRenderer sr;
+    public Sprite sp;
+
 
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if(other.CompareTag("Player"))
+        if (other.CompareTag("Player"))
         {
             isButton = true;
-            Textting.textting("\"E\"¸¦ ´­·¯ ¹®¿­±E", 0.05f, 0f, false); 
-            // ÇÔ¼E"Ãâ·ÂÇÒ ÅØ½ºÆ®", ÇÑ±ÛÀÚ´E¼ÒÈ¯ÇÏ´Â ½Ã°£, ÀEÎ ´Ù Ãâ·ÂÇÑ ÈÄ ±â´Ù¸®´Â ½Ã°£, ±â´Ù¸° ÈÄ ±ÛÀÚ ÃÊ±âÈ­ ÇÒ°ÇÁE;
+            if (only1)
+                Textting.textting("\"E\"ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½E", 0.05f, 0f, false);
+            // ï¿½Ô¼ï¿½E"ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ø½ï¿½Æ®", ï¿½Ñ±ï¿½ï¿½Ú´ï¿½Eï¿½ï¿½È¯ï¿½Ï´ï¿½ ï¿½Ã°ï¿½, ï¿½ï¿½Eï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½Ù¸ï¿½ï¿½ï¿½ ï¿½Ã°ï¿½, ï¿½ï¿½Ù¸ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ê±ï¿½È­ ï¿½Ò°ï¿½ï¿½ï¿½E;
         }
     }
 
@@ -23,18 +27,21 @@ public class Jung1_Button : MonoBehaviour
     {
         if (isButton && Keyboard.current.eKey.wasPressedThisFrame && only1)
         {
-            Textting.textting("¾ûÑğ¼±°¡ ¹®ÀÌ ¿­¸®´Â ¼Ò¸®°¡ µé·È´Ù.", 0.05f, 1.5f, true);
+            Textting.textting("ï¿½ï¿½ï¿½ğ¼±°ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ò¸ï¿½ï¿½ï¿½ ï¿½ï¿½È´ï¿½.", 0.05f, 1.5f, true);
             door.SetActive(false);
             only1 = false;
+            sr.sprite = sp;
+            //button[1].SetActive(true);
         }
-        else if(isButton && Keyboard.current.eKey.wasPressedThisFrame && !only1)
-            Textting.textting("´EÀÌ»EÀÛµ¿ÇÏÁE¾Ê´Â´Ù.", 0.05f, 1.5f, true);
+        else if (isButton && Keyboard.current.eKey.wasPressedThisFrame && !only1)
+            Textting.textting("ï¿½ï¿½Eï¿½Ì»ï¿½Eï¿½Ûµï¿½ï¿½ï¿½ï¿½ï¿½Eï¿½Ê´Â´ï¿½.", 0.05f, 1.5f, true);
     }
 
     void OnTriggerExit2D(Collider2D other)
     {
-        if(other.CompareTag("Player"))
+        if (other.CompareTag("Player"))
         {
+            isButton = false;
             Textting.ClearText();
         }
     }
