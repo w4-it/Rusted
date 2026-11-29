@@ -4,21 +4,27 @@ using UnityEngine;
 
 namespace Daniel
 {
+    // 파츠의 계열. 메인 슬롯은 계열마다 한 칸씩이다
     public enum PartType
     {
         Steam,
         Electric
     }
 
+    // 파츠가 들어갈 슬롯의 종류
     public enum PartCategory
     {
         Main,
         Sub
     }
 
+    // 파츠 하나의 정보를 담는 에셋.
+    // ScriptableObject 라서 씬에 놓지 않고 파일로만 존재하며, 여러 곳에서 같은 파일을 가리켜 쓴다.
+    // Project 창 우클릭 > Create > Daniel > Part Data 로 만든다.
     [CreateAssetMenu(fileName = "Part_", menuName = "Daniel/Part Data")]
     public class PartData : ScriptableObject
     {
+        // 스탯 하나를 얼마나 올릴지 적어두는 묶음
         [System.Serializable]
         public struct StatBonus
         {
@@ -69,6 +75,8 @@ namespace Daniel
         [Tooltip("위에 없는 스탯을 직접 올리고 싶을 때 사용")]
         public List<StatBonus> extraBonuses = new();
 
+        // 위에 적어둔 값들을 실제로 적용할 버프 목록으로 바꿔준다.
+        // PlayerParts 가 장착할 때 이걸 받아서 EntityStat 에 넣는다
         public List<StatBonus> BuildBonuses()
         {
             List<StatBonus> list = new List<StatBonus>();
@@ -81,6 +89,7 @@ namespace Daniel
 
             foreach (StatBonus extra in extraBonuses)
             {
+                // 키를 비워둔 줄은 건너뛴다
                 if (string.IsNullOrWhiteSpace(extra.key))
                     continue;
 
@@ -90,6 +99,7 @@ namespace Daniel
             return list;
         }
 
+        // 0인 값은 넣어봤자 아무 효과도 없으므로 목록에서 빼둔다
         static void AddIfNotZero(List<StatBonus> list, string key, MathType mathType, float value)
         {
             if (Mathf.Approximately(value, 0f))
@@ -102,6 +112,9 @@ namespace Daniel
                 value = value
             });
         }
+
+        // 아래 셋은 인스펙터 제목줄을 우클릭하면 나오는 메뉴다.
+        // 빈 파츠를 처음부터 채우기 번거로울 때 기본값을 한 번에 넣어준다
 
         [ContextMenu("증기 메인 파츠 기본값 넣기")]
         void FillSteamDefaults()

@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Daniel
 {
+    // 플레이어가 끼고 있는 파츠를 관리한다.
+    // 파츠를 끼면 그 효과를 EntityStat 에 버프로 넣고, 빼면 넣었던 버프를 그대로 도로 뺀다.
+    // 슬롯은 메인 2칸(증기, 전기)과 서브 여러 칸으로 나뉜다.
     [RequireComponent(typeof(EntityStat))]
     public class PlayerParts : MonoBehaviour
     {
@@ -23,16 +26,20 @@ namespace Daniel
         [SerializeField] private PartData startingMainElectric;
         [SerializeField] private List<PartData> startingSubs = new();
 
+        // 장착 상태가 바뀔 때 알려준다. UI 가 이걸 듣고 갱신한다
         public event Action OnPartsChanged;
 
+        // 파츠가 빠질 때 어떤 파츠였는지 알려준다
         public event Action<PartData> OnPartUnequipped;
 
         EntityStat stat;
 
+        // 슬롯 한 칸. 끼운 파츠와, 그 파츠 때문에 넣은 버프들을 같이 들고 있는다.
+        // 버프를 기억해둬야 뺄 때 정확히 그것만 되돌릴 수 있다
         class Slot
         {
             public PartData data;
-            public int order;
+            public int order;  // 몇 번째로 끼웠는지. 가장 오래된 것을 찾을 때 쓴다
             public readonly List<EntityStat.Buf> bufs = new();
 
             public bool IsEmpty
@@ -65,6 +72,7 @@ namespace Daniel
                 subs[i] = new Slot();
         }
 
+        // 인스펙터에 넣어둔 시작 파츠를 끼운다
         void Start()
         {
             if (startingMainSteam != null)
@@ -92,6 +100,7 @@ namespace Daniel
             return subs[index].data;
         }
 
+        // 이 파츠를 이미 끼고 있는지 확인한다
         public bool IsEquipped(PartData data)
         {
             if (data == null)
@@ -127,6 +136,7 @@ namespace Daniel
             return FindEmptySubIndex() >= 0;
         }
 
+        // 파츠를 끼운다. 성공하면 true. PartPickup 이 이 결과를 보고 아이템을 없앨지 정한다
         public bool Equip(PartData data)
         {
             if (data == null)
@@ -141,6 +151,7 @@ namespace Daniel
             return EquipSub(data);
         }
 
+        // 메인은 계열마다 한 칸이라, 같은 계열을 끼우면 원래 있던 것이 빠진다
         bool EquipMain(PartData data)
         {
             Slot slot = MainSlot(data.partType);
@@ -148,6 +159,7 @@ namespace Daniel
             if (slot == null)
                 return false;
 
+            // 이미 같은 것을 끼고 있으면 아무것도 하지 않는다
             if (slot.data == data)
                 return false;
 
@@ -166,6 +178,7 @@ namespace Daniel
 
             int index = FindEmptySubIndex();
 
+            // 빈 칸이 없으면 설정에 따라 가장 오래된 것을 밀어내거나 거부한다
             if (index < 0)
             {
                 if (!replaceOldestSub)
@@ -177,6 +190,7 @@ namespace Daniel
             return EquipSubAt(data, index);
         }
 
+        // 특정 서브 칸에 직접 끼운다
         public bool EquipSubAt(PartData data, int index)
         {
             if (data == null || subs == null)
@@ -220,6 +234,7 @@ namespace Daniel
             return true;
         }
 
+        // 어느 칸에 있든 이 파츠를 찾아서 뺀다
         public bool Unequip(PartData data)
         {
             if (data == null)
@@ -256,6 +271,7 @@ namespace Daniel
             return type == PartType.Steam ? mainSteam : mainElectric;
         }
 
+        // 비어 있는 서브 칸의 번호를 찾는다. 없으면 -1
         int FindEmptySubIndex()
         {
             if (subs == null)
@@ -270,6 +286,7 @@ namespace Daniel
             return -1;
         }
 
+        // 가장 먼저 끼웠던 서브 칸을 찾는다. order 가 작을수록 오래된 것이다
         int FindOldestSubIndex()
         {
             int index = 0;
@@ -290,6 +307,7 @@ namespace Daniel
             return index;
         }
 
+        // 슬롯에 파츠를 넣고 그 효과를 스탯에 반영한다
         void Fill(Slot slot, PartData data)
         {
             if (stat == null)
@@ -298,6 +316,7 @@ namespace Daniel
             slot.data = data;
             slot.order = ++orderCounter;
 
+            // 넣은 버프를 슬롯에 기억해둬야 나중에 정확히 그것만 뺄 수 있다
             foreach (PartData.StatBonus bonus in data.BuildBonuses())
             {
                 EntityStat.Buf buf = stat.AddBuf(
@@ -310,6 +329,7 @@ namespace Daniel
             }
         }
 
+        // 슬롯을 비우고 그 파츠가 넣었던 버프를 전부 되돌린다
         void Clear(Slot slot)
         {
             if (slot.IsEmpty)
