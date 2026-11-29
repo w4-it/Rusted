@@ -28,6 +28,14 @@ public class EntityHealth : MonoBehaviour
     List<Action<Context>> onGiveDamageEv = new();  // 내가 때렸을 때
     List<Action<Context>> onDeathEv = new();       // 내가 죽었을 때
 
+    public void HealFull()
+    {
+        if (stat == null || isDeath)
+            return;
+
+        stat.HealFull();
+    }
+
     void Awake()
     {
         stat = GetComponent<EntityStat>();

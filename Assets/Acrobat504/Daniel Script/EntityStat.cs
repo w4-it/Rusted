@@ -219,4 +219,15 @@ public class EntityStat : MonoBehaviour
         if (previousHealth != currentHealth)
             OnHealthChanged?.Invoke(previousHealth, currentHealth);
     }
+
+    // 체력을 최대로 회복한다
+    public void HealFull()
+    {
+        int previousHealth = currentHealth;
+
+        currentHealth = maxHealth;
+
+        if (previousHealth != currentHealth)
+            OnHealthChanged?.Invoke(previousHealth, currentHealth);
+    }
 }
