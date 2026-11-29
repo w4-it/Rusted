@@ -115,14 +115,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RangedEnemyDetection
   target: {fileID: 0}
   detectionOrigin: {fileID: 6650765724279149453}
-  suspicionDistance: 12
-  detectionDistance: 8
+  suspicionDistance: 20
+  detectionDistance: 15
   detectBelow: 0
   requireLineOfSight: 0
   obstacleMask:
     serializedVersion: 2
     m_Bits: 0
-  tooCloseDistance: 4.29
+  tooCloseDistance: 15
 --- !u!114 &3235100914691763551
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -144,9 +144,9 @@ MonoBehaviour:
   staggerTime: 0.35
   knockbackTime: 0.18
   knockbackResistance: 1
-  wanderInterval: 2
+  wanderInterval: 0.05
   stopDistance: 0.2
-  wanderRadius: 3
+  wanderRadius: 0.5
   spriteFacesRight: 0
   projectilePrefab: {fileID: 6791985402089837109, guid: 49fb8cd38c338f14684c6b42bf21dade, type: 3}
   firePoint: {fileID: 3923979455652151832}
@@ -155,8 +155,8 @@ MonoBehaviour:
   projectileCount: 1
   spreadAngle: 0
   randomSpread: 0
-  burstCount: 1
-  burstInterval: 0.12
+  burstCount: 3
+  burstInterval: 0.02
   replayFireAnimation: 1
   idleState: Idle
   aimStartState: Aim_start
@@ -164,10 +164,10 @@ MonoBehaviour:
   fireState: Fire
   hitState: Hit
   deadState: Dead
-  aimStartTime: 0.4
+  aimStartTime: 0.1
   aimingTime: 0.6
   fireSpawnDelay: 0.1
-  fireTime: 0.4
+  fireTime: 0.2
   hitTime: 0.3
   deadTime: 1
 --- !u!50 &1088094474709975661
@@ -436,6 +436,7 @@ MonoBehaviour:
   blinkCycles: 3
   blinkInterval: 0.06
   hideWhenEmpty: 0
+  absoluteMapping: 1
 --- !u!1 &8910491151087548859
 GameObject:
   m_ObjectHideFlags: 0

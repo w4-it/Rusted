@@ -23,6 +23,19 @@ public class PlayerBattle : MonoBehaviour
     [SerializeField] LayerMask enemyMask;
 
     [Header("Attack")]
+    [Tooltip("공격 사운드를 재생할 AudioSource")]
+    [SerializeField] AudioSource attackAudioSource;
+
+    [Tooltip("공격할 때 재생할 사운드")]
+    [SerializeField] AudioClip attackSound;
+
+    [Header("Hit Sound")]
+    [Tooltip("적을 실제로 맞혔을 때 재생할 AudioSource")]
+    [SerializeField] AudioSource hitAudioSource;
+
+    [Tooltip("적을 실제로 맞혔을 때 재생할 사운드")]
+    [SerializeField] AudioClip hitSound;
+
     [Tooltip("공격 1회 쿨타임(초)")]
     [SerializeField] float attackCooldown = 0.5f;
 
@@ -43,6 +56,13 @@ public class PlayerBattle : MonoBehaviour
 
     [Tooltip("이펙트가 생성될 위치 (공격 방향 기준 오프셋)")]
     [SerializeField] Vector2 attackEffectOffset = new Vector2(1f, 0f);
+
+    [Header("Dash Sound")]
+    [Tooltip("대시 사운드를 재생할 AudioSource")]
+    [SerializeField] AudioSource dashAudioSource;
+
+    [Tooltip("대시할 때 재생할 사운드")]
+    [SerializeField] AudioClip dashSound;
 
     [Header("Dash Effect")]
     [Tooltip("대시(돌진)할 때 생성할 이펙트 프리팹")]
@@ -391,6 +411,12 @@ public class PlayerBattle : MonoBehaviour
         inDash = true;
         dashInvincible = true;
 
+        // 대시가 시작될 때 사운드 재생
+        if (dashAudioSource != null && dashSound != null)
+        {
+            dashAudioSource.PlayOneShot(dashSound);
+        }
+
         dashHitList.Clear();
         SetEnemyPassThrough(true);
 
@@ -529,6 +555,7 @@ public class PlayerBattle : MonoBehaviour
                 push
             );
 
+            PlayHitSound();
             Knockback(enemyHealth, push, attackKnockback);
         }
     }
@@ -606,6 +633,12 @@ public class PlayerBattle : MonoBehaviour
         StartLunge(dir);
         SpawnAttackEffect(dir);
 
+        // 공격이 시작될 때 사운드 재생
+        if (attackAudioSource != null && attackSound != null)
+        {
+            attackAudioSource.PlayOneShot(attackSound);
+        }
+
         Vector2 offset = defaultAttack.offset;
         Vector2 size = defaultAttack.size;
 
@@ -657,10 +690,19 @@ public class PlayerBattle : MonoBehaviour
                 push
             );
 
+            PlayHitSound();
             Knockback(enemyHealth, push, attackKnockback);
         }
 
         return true;
+    }
+
+    void PlayHitSound()
+    {
+        if (hitAudioSource != null && hitSound != null)
+        {
+            hitAudioSource.PlayOneShot(hitSound);
+        }
     }
 
     void Knockback(EntityHealth victim, Vector2 direction, float power)
