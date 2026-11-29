@@ -561,12 +561,16 @@ MonoBehaviour:
   attackKnockback: 7
   attackEffectPrefab: {fileID: 9118250096835167331, guid: b1a57754390db3845a87be3a20f96807, type: 3}
   attackEffectOffset: {x: 0, y: 0}
+  dashEffectPrefab: {fileID: 1764231912455776632, guid: f22efdadced1fa541ad4d90e0c17d387, type: 3}
+  dashEffectOffset: {x: 0, y: 0}
+  rotateDashEffect: 1
+  dashEffectFacesRight: 0
   hurtKnockback: 5
   hurtKnockbackTime: 0.15
   dashDistance: 6
   dashBlockMask:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 16960
   dashCastRadius: 0.3
   dashStepSize: 0.5
   dashInvincibleTime: 0.45
@@ -1562,6 +1566,7 @@ MonoBehaviour:
   blinkCycles: 3
   blinkInterval: 0.06
   hideWhenEmpty: 0
+  absoluteMapping: 1
 --- !u!114 &1241942750
 MonoBehaviour:
   m_ObjectHideFlags: 0
