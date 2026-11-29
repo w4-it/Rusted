@@ -44,6 +44,19 @@ public class PlayerBattle : MonoBehaviour
     [Tooltip("이펙트가 생성될 위치 (공격 방향 기준 오프셋)")]
     [SerializeField] Vector2 attackEffectOffset = new Vector2(1f, 0f);
 
+    [Header("Dash Effect")]
+    [Tooltip("대시(돌진)할 때 생성할 이펙트 프리팹")]
+    [SerializeField] GameObject dashEffectPrefab;
+
+    [Tooltip("이펙트가 생성될 위치 (대시 방향 기준 오프셋)")]
+    [SerializeField] Vector2 dashEffectOffset = new Vector2(-0.5f, 0f);
+
+    [Tooltip("대시 방향에 맞춰 이펙트를 회전시킨다. 끄면 좌우 반전만 한다.")]
+    [SerializeField] bool rotateDashEffect = true;
+
+    [Tooltip("이펙트 원본 그림이 오른쪽을 향하고 있으면 체크. 끄면 왼쪽을 향하는 것으로 본다.")]
+    [SerializeField] bool dashEffectFacesRight = false;
+
     [Header("Hurt Knockback")]
     [Tooltip("피격 시 공격받은 방향으로 밀려나는 세기. 0이면 밀려나지 않는다.")]
     [SerializeField] float hurtKnockback = 5f;
@@ -55,13 +68,13 @@ public class PlayerBattle : MonoBehaviour
     [Tooltip("대시로 이동할 최대 거리")]
     [SerializeField] float dashDistance = 4f;
 
-    [Tooltip("지형에 막히는지 검사할 레이어. 비워두면 아무것에도 막히지 않는다.")]
+    [Tooltip("지형에 막히는지 검사할 레이어. 비워두면 PlayerMovement 의 바닥 레이어를 대신 쓴다.")]
     [SerializeField] LayerMask dashBlockMask;
 
-    [Tooltip("지형 검사에 쓰는 원 반지름. 플레이어 폭의 절반 정도로 두세요.")]
+    [Tooltip("지형 검사에 쓰는 원 반지름. 플레이어 폭의 절반 정도로 두세요. 0이면 0.3 으로 본다.")]
     [SerializeField] float dashCastRadius = 0.3f;
 
-    [Tooltip("순간이동을 몇 등분해서 이동할지 결정하는 간격. 작을수록 잔상이 촘촘해진다.")]
+    [Tooltip("순간이동을 몇 등분해서 이동할지 결정하는 간격. 작을수록 잔상이 촘촘해진다. 0이면 0.5 로 본다.")]
     [SerializeField] float dashStepSize = 0.5f;
 
     [Header("Dash Invincible / Pierce")]
@@ -390,8 +403,10 @@ public class PlayerBattle : MonoBehaviour
         Vector2 dir = direction.normalized;
         Vector2 end = FindDashEnd(start, dir);
 
+        SpawnDashEffect(dir);
+
         float distance = Vector2.Distance(start, end);
-        int steps = Mathf.Max(1, Mathf.CeilToInt(distance / Mathf.Max(0.05f, dashStepSize)));
+        int steps = Mathf.Max(1, Mathf.CeilToInt(distance / DashStepSize));
 
         for (int i = 1; i <= steps; i++)
         {
@@ -429,18 +444,46 @@ public class PlayerBattle : MonoBehaviour
         dashHitList.Clear();
     }
 
+    float DashCastRadius
+    {
+        get { return dashCastRadius > 0f ? dashCastRadius : 0.3f; }
+    }
+
+    float DashStepSize
+    {
+        get { return dashStepSize > 0f ? dashStepSize : 0.5f; }
+    }
+
+    int DashBlockMask
+    {
+        get
+        {
+            if (dashBlockMask.value != 0)
+                return dashBlockMask.value;
+
+            // 인스펙터에서 비워뒀으면 바닥 판정에 쓰는 레이어를 그대로 가져온다.
+            // 여기서 0을 그대로 돌려주면 대시가 벽과 바닥을 전부 통과해버린다
+            if (movement != null)
+                return movement.GroundMask.value;
+
+            return 0;
+        }
+    }
+
     Vector2 FindDashEnd(Vector2 start, Vector2 dir)
     {
         float distance = dashDistance;
 
-        int mask = dashBlockMask.value;
+        int mask = DashBlockMask;
 
         if (mask == 0)
             return start + dir * distance;
 
+        float radius = DashCastRadius;
+
         RaycastHit2D hit = Physics2D.CircleCast(
             start,
-            dashCastRadius,
+            radius,
             dir,
             distance,
             mask
@@ -449,7 +492,8 @@ public class PlayerBattle : MonoBehaviour
         if (hit.collider == null)
             return start + dir * distance;
 
-        float safe = Mathf.Max(0f, hit.distance - dashCastRadius * 0.5f);
+        // 벽에 딱 붙으면 끼일 수 있어 반지름의 절반만큼 앞에서 멈춘다
+        float safe = Mathf.Max(0f, hit.distance - radius * 0.5f);
 
         return start + dir * safe;
     }
@@ -668,6 +712,56 @@ public class PlayerBattle : MonoBehaviour
 
         rigid.linearVelocity = new Vector2(sign * attackLungePower, rigid.linearVelocity.y);
         lungeEndTime = Time.time + attackLungeTime;
+    }
+
+    void SpawnDashEffect(Vector2 dir)
+    {
+        if (dashEffectPrefab == null)
+            return;
+
+        if (dir.sqrMagnitude < 0.0001f)
+            dir = Vector2.right;
+
+        dir = dir.normalized;
+
+        Vector3 spawn;
+        Quaternion rotation = Quaternion.identity;
+        float flip = 1f;
+
+        if (rotateDashEffect)
+        {
+            // 오프셋도 대시 방향을 기준으로 돌려서 적용한다.
+            // x 는 진행 방향, y 는 그 왼쪽 방향이 된다
+            Vector2 side = new Vector2(-dir.y, dir.x);
+
+            spawn = transform.position
+                + (Vector3)(dir * dashEffectOffset.x + side * dashEffectOffset.y);
+
+            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+
+            // 원본이 왼쪽을 향하고 있으면 180도를 더해야 대시 방향과 맞는다.
+            // 회전만으로 방향을 맞추기 때문에 좌우 반전은 건드리지 않는다.
+            // 둘을 같이 걸면 dir.x 부호가 바뀌는 순간 결과가 뒤집힌다
+            if (!dashEffectFacesRight)
+                angle += 180f;
+
+            rotation = Quaternion.Euler(0f, 0f, angle);
+        }
+        else
+        {
+            float sign = dir.x >= 0f ? 1f : -1f;
+
+            spawn = transform.position
+                + new Vector3(dashEffectOffset.x * sign, dashEffectOffset.y, 0f);
+
+            flip = dashEffectFacesRight ? sign : -sign;
+        }
+
+        GameObject effect = Instantiate(dashEffectPrefab, spawn, rotation);
+
+        Vector3 scale = effect.transform.localScale;
+        scale.x = Mathf.Abs(scale.x) * flip;
+        effect.transform.localScale = scale;
     }
 
     void SpawnAttackEffect(Vector2 dir)
