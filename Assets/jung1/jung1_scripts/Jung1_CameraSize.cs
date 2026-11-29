@@ -7,10 +7,12 @@ public class Jung1_CameraSize : MonoBehaviour
 {
     public CinemachineCamera MainCamera;
     //public Camera MainCamera;
-    private static bool inside;
     [SerializeField]
     public float speed = 1f;
-    public float targetSize = 15f;
+    [SerializeField]
+    public float maximumCameraSize = 12f;
+    [SerializeField]
+    public float minimumCameraSize = 7f;
     private Coroutine wait;
     public float currentCameraSize = 7f;
 
@@ -19,23 +21,22 @@ public class Jung1_CameraSize : MonoBehaviour
     {
         
         if (!other.CompareTag("Player")) return;
+        
         currentCameraSize = MainCamera.Lens.OrthographicSize;
 
 
-        if (other.CompareTag("Player") && !inside)
+        if (other.CompareTag("Player"))
         {   
-
-
             if (wait != null)
             {
                 StopCoroutine(wait);
                 wait = null;
             }
 
-            wait = StartCoroutine(sizeControll(currentCameraSize, 15f));
-            inside = true;
+            Debug.Log("detected");
+            wait = StartCoroutine(sizeControll(currentCameraSize, maximumCameraSize));
         }
-        else if (other.CompareTag("Player") && inside)
+        /*else if (other.CompareTag("Player"))
         {   
 
             if (wait != null)
@@ -48,13 +49,34 @@ public class Jung1_CameraSize : MonoBehaviour
             wait = StartCoroutine(sizeControll(currentCameraSize, 7f));
             inside = false;
             Debug.Log("Undetected");
+        }*/
+    }
+
+    void OnTriggerExit2D(Collider2D other)
+    {
+        if (!other.CompareTag("Player")) return;
+        currentCameraSize = MainCamera.Lens.OrthographicSize;
+
+        if (other.CompareTag("Player"))
+        {   
+
+            if (wait != null)
+            {
+                StopCoroutine(wait);
+                wait = null;
+            }
+
+
+            wait = StartCoroutine(sizeControll(currentCameraSize, minimumCameraSize));
+            Debug.Log("Undetected");
         }
     }
 
 
     IEnumerator sizeControll(float start, float target)
     { 
-         
+
+
         float time = 0f;
 
 

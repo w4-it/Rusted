@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using TMPro;
+using UnityEngine.UI;
 
 public class Jung1_Texttinh : MonoBehaviour
 {
@@ -44,6 +45,16 @@ public class Jung1_Texttinh : MonoBehaviour
         {
             StopCoroutine(coroutine);
             TMP.text = "";
+        }
+    }
+
+    public void colorChange(int num)
+    {
+        switch(num)
+        {
+            case 0: TMP.color = Color.white; break;
+            case 1: TMP.color = Color.black; break;
+            case 2: TMP.color = Color.red; break;
         }
     }
 

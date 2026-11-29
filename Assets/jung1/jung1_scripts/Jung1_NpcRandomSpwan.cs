@@ -4,7 +4,7 @@ using UnityEngine;
 public class Jung1_NpcRandomSpwan : MonoBehaviour
 {
     [Header("스폰 설정")]
-    public GameObject npcPrefab;
+    public GameObject[] npcPrefab;
     [SerializeField]
     public int spawnCount = 5;         // 스폰할 NPC 수
     [SerializeField]
@@ -27,9 +27,28 @@ public class Jung1_NpcRandomSpwan : MonoBehaviour
     {
         List<Vector2> spawnPositions = CalculateSpawnPositions();
 
+        int wait = 0;
+        int boing = -1;
+
         foreach (Vector2 pos in spawnPositions)
-        {
-            Instantiate(npcPrefab, pos, Quaternion.identity);
+        {   
+            int i = Random.Range(0, 6);
+
+
+            if(i == boing) wait++;
+            else wait = 0;
+            
+            if(wait >= 2)
+            {
+                wait = 0;
+                while(i == boing)
+                {
+                    i = Random.Range(0, 6);
+                }
+            }
+
+            Instantiate(npcPrefab[i], pos, Quaternion.identity);
+            boing = i;
         }
     }
 
