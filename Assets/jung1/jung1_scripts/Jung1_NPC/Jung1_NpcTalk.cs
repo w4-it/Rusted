@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
 
@@ -7,11 +7,11 @@ public class Jung1_NpcTalk : MonoBehaviour
     [SerializeField]
     public string[] word =
     {
-        "ÀÚ³× È¤½Ã ±×°Å ¾Ë°í ÀÖ³ª?",
-        "ÇÏÃş ±¸¿ªÀÇ \"Àü¼³\"À»!",
-        "ÀÌ °ÅÁö°°Àº ±¸¿ª¿¡µµ ³ôÀ¸½Å ºĞµéÀÌ Å½³»´Â ¹«±â°¡ ÀÖ´Ù³×",
-        "±×Àú Àü¼³ÀÏÁö¶óµµ È¤½Ã ¸ğ¸£´Â ÀÏÀÌÁö",
-        "ÇãÇãÇã"
+        "ìë„¤ í˜¹ì‹œ ê·¸ê±° ì•Œê³  ìˆë‚˜?",
+        "í•˜ì¸µ êµ¬ì—­ì˜ \"ì „ì„¤\"ì„!",
+        "ì´ ê±°ì§€ê°™ì€ êµ¬ì—­ì—ë„ ë†’ìœ¼ì‹  ë¶„ë“¤ì´ íƒë‚´ëŠ” ë¬´ê¸°ê°€ ìˆë‹¤ë„¤",
+        "ê·¸ì € ì „ì„¤ì¼ì§€ë¼ë„ í˜¹ì‹œ ëª¨ë¥´ëŠ” ì¼ì´ì§€",
+        "í—ˆí—ˆí—ˆ"
     };
     public Jung1_Texttinh textting;
     public bool isTalk;
@@ -26,7 +26,7 @@ public class Jung1_NpcTalk : MonoBehaviour
         {
             textting.ClearText();
             isTalk = true;
-            textting.textting("\"E\"¸¦ ´­·¯ ´ëÈ­ÇÏ±â.", 0.05f, 0f, false);
+            textting.textting("\"E\"ë¥¼ ëˆŒëŸ¬ ëŒ€í™”í•˜ê¸°.", 0.05f, 0f, false);
         }
     }
 

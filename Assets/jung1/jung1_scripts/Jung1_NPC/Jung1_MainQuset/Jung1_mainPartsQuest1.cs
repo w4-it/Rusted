@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
 
@@ -13,22 +13,22 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
     public static bool QuestClear;
     public string[] Mainword =
     {
-        "¿À! ÀşÀºÀÌ ÀßµÆ±¸¸¸",
-        "³» ÀÚ³×¿¡°Ô ºÎÅ¹ÇÏ³ª ÇÏ°Ú³×",
-        "³»°¡ ¾î¶² ¹°°ÇÀ» ÀÒ¾î¹ö·Á¼± ¸»ÀÌÁö",
-        "È¤½Ã ÀÚ³×°¡ Ã£¾ÆÁÙ ¼ö ÀÖ³ª?",
-        "Ã£´Â´Ù¸é ³»°¡ ²À »ç·ÊÇÏ°Ú³×"
+        "ì˜¤! ì Šì€ì´ ì˜ëêµ¬ë§Œ",
+        "ë‚´ ìë„¤ì—ê²Œ ë¶€íƒí•˜ë‚˜ í•˜ê² ë„¤",
+        "ë‚´ê°€ ì–´ë–¤ ë¬¼ê±´ì„ ìƒì–´ë²„ë ¤ì„  ë§ì´ì§€",
+        "í˜¹ì‹œ ìë„¤ê°€ ì°¾ì•„ì¤„ ìˆ˜ ìˆë‚˜?",
+        "ì°¾ëŠ”ë‹¤ë©´ ë‚´ê°€ ê¼­ ì‚¬ë¡€í•˜ê² ë„¤"
     };
 
     public string[] Endword =
     {
-      "À½ Àß°¡Á®¿Ô¾î",
-      "ÀÌ ¼ÒÁßÇÑ »óÀÚ¸¦ ¿Ö ³ÊÇÑÅ× ÁÖ´ÂÁö ±Ã±İÇØ?",
+      "ï¿½ï¿½ ï¿½ß°ï¿½ï¿½ï¿½ï¿½Ô¾ï¿½",
+      "ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ú¸ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö´ï¿½ï¿½ï¿½ ï¿½Ã±ï¿½ï¿½ï¿½?",
       ". . .",
-      "³ª´Â ³Ê°¡ ¿©±â ¹¹ÇÏ·¯ ¿Ô´ÂÁö ¾Ë°í ÀÖ¾î",
-      "°ÆÁ¤¸¶ ³­ ´Ï ÆíÀÌ´Ï±î.",
-      "°è¼Ó ¾ÕÀ¸·Î ÇâÇØ °¡",
-      "ÀÌ°Ô µµ¿òÀÌ µÉ²¨¾ß."  
+      "ï¿½ï¿½ï¿½ï¿½ ï¿½Ê°ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½Ï·ï¿½ ï¿½Ô´ï¿½ï¿½ï¿½ ï¿½Ë°ï¿½ ï¿½Ö¾ï¿½",
+      "ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½Ì´Ï±ï¿½.",
+      "ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½",
+      "ï¿½Ì°ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½É²ï¿½ï¿½ï¿½."  
     };
 
     [SerializeField]
@@ -49,7 +49,7 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
         {
             isTalk = true;
             textting.ClearText();
-            textting.textting("\"E\"¸¦ ´­·¯ ´ëÈ­ÇÏ±â.", 0.05f, 0f, false);
+            textting.textting("\"E\"ë¥¼ ëˆŒëŸ¬ ëŒ€í™”í•˜ê¸°.", 0.05f, 0f, false);
             
         }
     }
@@ -61,7 +61,7 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
 
         if(Keyboard.current.eKey.wasPressedThisFrame && isTalk && only1 && !QuestClear && !twice)
         {
-            Debug.Log("¹ßµ¿");
+            Debug.Log("ï¿½ßµï¿½");
             inQuest = true;
             only1 = false;
             wait = StartCoroutine(mainQuestStart());
@@ -70,7 +70,7 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
         if(twice && Keyboard.current.eKey.wasPressedThisFrame)
         {
             textting.ClearText();
-            textting.textting("Áö±İÀº ¹Ùºü¼­ Á» °¡ÁáÀ¸¸é ÇÏ´Âµ¥?", 0.05f, 1.5f, true);
+            textting.textting("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ùºï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ï´Âµï¿½?", 0.05f, 1.5f, true);
         }
 
         if(QuestClear && Keyboard.current.eKey.wasPressedThisFrame && isTalk)
@@ -105,7 +105,7 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
 
             if(i == 3) textting.colorChange(2);
             if(i == 4) textting.colorChange(0);
-            //0 -> ÇÏ¾á»ö, 1 -> °ËÀº»ö, 2 -> »¡°£»ö
+            //0 -> ï¿½Ï¾ï¿½ï¿½ï¿½, 1 -> ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½, 2 -> ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
             if(i == 2)
             {
@@ -149,14 +149,15 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
                 only1 = true;
                 inQuest = false;
                 textting.ClearText();
-                textting.textting("°Å¸®°¡ ¸Ö¾î Äù½ºÆ®°¡ Ãë¼Ò µÇ¾ú½À´Ï´Ù.", 0.05f, 1.5f, true);
+                textting.textting("ï¿½Å¸ï¿½ï¿½ï¿½ ï¿½Ö¾ï¿½ ï¿½ï¿½ï¿½ï¿½Æ®ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ç¾ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.", 0.05f, 1.5f, true);
+                textting.textting("ê±°ë¦¬ê°€ ë©€ì–´ í€˜ìŠ¤íŠ¸ê°€ ì·¨ì†Œ ë˜ì—ˆìŠµë‹ˆë‹¤.", 0.05f, 1.5f, true);
             }
 
             if(inClear && QuestClear)
             {
                 inClear = false;
                 textting.ClearText();
-                textting.textting("°Å¸®°¡ ¸Ö¾î ´ëÈ­°¡ Ãë¼Ò µÇ¾ú½À´Ï´Ù.", 0.05f, 1.5f, true);
+                textting.textting("ï¿½Å¸ï¿½ï¿½ï¿½ ï¿½Ö¾ï¿½ ï¿½ï¿½È­ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ ï¿½Ç¾ï¿½ï¿½ï¿½ï¿½Ï´ï¿½.", 0.05f, 1.5f, true);
             }
         }
     }

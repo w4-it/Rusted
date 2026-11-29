@@ -42,6 +42,22 @@ public class PlayerAnimater : MonoBehaviour
         }
     }
 
+    public void Face(float dirX)
+    {
+        if (Mathf.Abs(dirX) < 0.01f)
+            return;
+
+        direction = dirX > 0 ? 1 : -1;
+
+        transform.localScale = new Vector2(Mathf.Abs(transform.localScale.x) * -direction, transform.localScale.y);
+    }
+
+    public void SetAirState(float velocityY, bool grounded)
+    {
+        animator.SetFloat("velocityY", velocityY);
+        animator.SetBool("isGrounded", grounded);
+    }
+
     public void SetGrounded(bool val)
     {
         animator.SetBool("isGrounded", val);
@@ -49,7 +65,26 @@ public class PlayerAnimater : MonoBehaviour
 
     public void Jump()
     {
-        animator.SetTrigger("Jump");
+        if (animator != null)
+            animator.SetTrigger("Jump");
+    }
+
+    public void Attack()
+    {
+        if (animator != null)
+            animator.SetTrigger("Attack");
+    }
+
+    public void Hit()
+    {
+        if (animator != null)
+            animator.SetTrigger("Hit");
+    }
+
+    public void Dead()
+    {
+        if (animator != null)
+            animator.SetTrigger("Dead");
     }
 
     public void Play(string id)

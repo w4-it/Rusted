@@ -5,31 +5,24 @@ using UnityEngine;
 public class EntityHealth : MonoBehaviour
 {
     EntityStat stat;
-    public float health, maxHealth;
+
     public bool isDeath;
 
-    public struct Context
+    public class Context
     {
         public float damage;
-
         public EntityHealth attacker;
-
         public bool canceled;
+        public Vector2 hitDirection;
     }
 
     List<Action<Context>> onDamageEv = new();
     List<Action<Context>> onGiveDamageEv = new();
     List<Action<Context>> onDeathEv = new();
 
-    void Start()
+    void Awake()
     {
         stat = GetComponent<EntityStat>();
-        ResetHealth();
-    }
-
-    public void ResetHealth()
-    {
-        health = maxHealth;
     }
 
     public void OnDamage(Action<Context> action)
@@ -49,58 +42,62 @@ public class EntityHealth : MonoBehaviour
 
     public void GetDamage(float damage, EntityHealth attacker = null)
     {
-        if (isDeath)
+        GetDamage(damage, attacker, Vector2.zero);
+    }
+
+    public void GetDamage(float damage, EntityHealth attacker, Vector2 hitDirection)
+    {
+        if (isDeath || stat == null)
             return;
 
-        Context ctx = new Context();
-        ctx.damage = damage;
-        ctx.attacker = attacker;
+        if (hitDirection == Vector2.zero && attacker != null)
+            hitDirection = transform.position - attacker.transform.position;
 
-        float critPer = 0, critMul = 0, inc = 0;
+        Context ctx = new Context
+        {
+            damage = damage,
+            attacker = attacker,
+            canceled = false,
+            hitDirection = hitDirection.sqrMagnitude > 0.0001f
+                ? hitDirection.normalized
+                : Vector2.zero
+        };
 
         foreach (var c in onDamageEv)
-        {
             c.Invoke(ctx);
-        }
-
-        if (attacker != null)
-        {
-            critPer = attacker.stat.GetResultValue("critPer");
-            critMul = attacker.stat.GetResultValue("critMul");
-            inc = attacker.stat.GetResultValue("increaseDamage");
-            foreach (var c in attacker.onGiveDamageEv)
-            {
-                c.Invoke(ctx);
-            }
-        }
 
         if (ctx.canceled)
-        {
             return;
-        }
 
-        float dmg = ctx.damage * (1 + stat.GetResultValue("increaseDamage") / 100);
+        float dmg = ctx.damage;
 
-        if (UnityEngine.Random.Range(0, 100) <= critPer)
+        if (attacker != null && attacker.stat != null)
         {
-            dmg *= 1 + (critMul / 100);
+            float critPer = attacker.stat.GetResultValue("critPer");
+            float critMul = attacker.stat.GetResultValue("critMul");
+
+            foreach (var c in attacker.onGiveDamageEv)
+                c.Invoke(ctx);
+
+            if (UnityEngine.Random.Range(0, 100) < critPer)
+                dmg *= 1 + critMul / 100f;
         }
 
+        dmg *= 1 + stat.GetResultValue("increaseDamage") / 100f;
         dmg -= stat.GetResultValue("defense");
 
-        if (dmg < 0)
-            dmg = 0;
+        dmg = Mathf.Max(0, dmg);
 
-        health -= damage;
+        stat.TakeDamage(Mathf.CeilToInt(dmg));
 
-        if (health <= 0)
+        Debug.Log(gameObject.name + " 피해: " + dmg + " / 남은 체력: " + stat.currentHealth);
+
+        if (stat.currentHealth <= 0)
         {
             isDeath = true;
 
             foreach (var c in onDeathEv)
-            {
                 c.Invoke(ctx);
-            }
         }
     }
 }
