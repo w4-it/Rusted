@@ -58,9 +58,9 @@ public class EnemyProjectile : MonoBehaviour
             EnemyCollision hit = player.GetComponent<EnemyCollision>();
 
             if (hit != null)
-                hurt = hit.TakeHit(damage, owner);
+                hurt = hit.TakeHit(damage, owner, rb.linearVelocity);
             else if (player.health != null)
-                player.health.GetDamage(damage, owner);
+                player.health.GetDamage(damage, owner, rb.linearVelocity);
 
             if (hurt) Break();
             return;
@@ -68,7 +68,7 @@ public class EnemyProjectile : MonoBehaviour
 
         if (other.isTrigger) return;
 
-        if (owner != null && other.GetComponentInParent<EntityHealth>() == owner) return;
+        if (other.GetComponentInParent<EntityHealth>() != null) return;
 
         Break();
     }

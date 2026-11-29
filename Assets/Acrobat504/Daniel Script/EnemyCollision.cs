@@ -55,10 +55,15 @@ public class EnemyCollision : MonoBehaviour
 
     public bool TakeHit(int hitDamage, EntityHealth attacker)
     {
+        return TakeHit(hitDamage, attacker, Vector2.zero);
+    }
+
+    public bool TakeHit(int hitDamage, EntityHealth attacker, Vector2 hitDirection)
+    {
         if (isInvulnerable || entityHealth == null)
             return false;
 
-        entityHealth.GetDamage(hitDamage, attacker);
+        entityHealth.GetDamage(hitDamage, attacker, hitDirection);
 
         nextDamageTime = Time.time + damageInterval;
 

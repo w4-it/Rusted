@@ -21,12 +21,9 @@ public class PlayerInput : MonoBehaviour
 
     public void OnMove(InputValue value)
     {
-        Debug.Log("1");
         Vector2 axis_ = value.Get<Vector2>();
 
         axis = new Vector2(axis_.x, 0);
-
-        battle.SetHovering(axis_.y > 0.5f);
     }
 
     public bool HasAxis()
@@ -36,6 +33,9 @@ public class PlayerInput : MonoBehaviour
 
     public void OnJump(InputValue value)
     {
+        if (battle.IsDead || !value.isPressed)
+            return;
+
         if (movement.Jump())
         {
             animater.Jump();
@@ -44,9 +44,10 @@ public class PlayerInput : MonoBehaviour
 
     public void OnAttack()
     {
-        Vector2 dir = GetMouseDir();
+        if (battle.IsDead)
+            return;
 
-        Debug.Log("[입력] 공격 입력 들어옴");
+        Vector2 dir = GetMouseDir();
 
         if (battle.Attack(dir))
         {
@@ -57,6 +58,9 @@ public class PlayerInput : MonoBehaviour
 
     public void OnDash()
     {
+        if (battle.IsDead)
+            return;
+
         battle.Dash(GetMouseDir());
     }
 
@@ -80,11 +84,17 @@ public class PlayerInput : MonoBehaviour
 
     public void OnHovering(InputValue value)
     {
+        if (battle.IsDead)
+            return;
+
         battle.SetHovering(value.isPressed);
     }
 
     public void OnSkill1()
     {
+        if (battle.IsDead)
+            return;
+
         battle.Skill1();
     }
 }

@@ -10,6 +10,7 @@ public class PlayerController : MonoBehaviour
     public PlayerMovement movement;
     public PlayerAnimater animator;
     Rigidbody2D rigid;
+    PlayerBattle battle;
 
     void Start()
     {
@@ -17,12 +18,17 @@ public class PlayerController : MonoBehaviour
         movement = GetComponent<PlayerMovement>();
         animator = GetComponent<PlayerAnimater>();
         rigid = GetComponent<Rigidbody2D>();
+        battle = GetComponent<PlayerBattle>();
     }
 
     void Update()
     {
-        movement.Move(Input.axis);
-        animator.SetMoving(Input.HasAxis(), Input.axis);
+        bool locked = battle != null && battle.MovementLocked;
+
+        if (!locked)
+            movement.Move(Input.axis);
+
+        animator.SetMoving(!locked && Input.HasAxis(), Input.axis);
         animator.SetAirState(rigid.linearVelocity.y, movement.OnGround());
     }
 }

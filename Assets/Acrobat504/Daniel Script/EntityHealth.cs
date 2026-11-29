@@ -13,6 +13,7 @@ public class EntityHealth : MonoBehaviour
         public float damage;
         public EntityHealth attacker;
         public bool canceled;
+        public Vector2 hitDirection;
     }
 
     List<Action<Context>> onDamageEv = new();
@@ -41,14 +42,25 @@ public class EntityHealth : MonoBehaviour
 
     public void GetDamage(float damage, EntityHealth attacker = null)
     {
+        GetDamage(damage, attacker, Vector2.zero);
+    }
+
+    public void GetDamage(float damage, EntityHealth attacker, Vector2 hitDirection)
+    {
         if (isDeath || stat == null)
             return;
+
+        if (hitDirection == Vector2.zero && attacker != null)
+            hitDirection = transform.position - attacker.transform.position;
 
         Context ctx = new Context
         {
             damage = damage,
             attacker = attacker,
-            canceled = false
+            canceled = false,
+            hitDirection = hitDirection.sqrMagnitude > 0.0001f
+                ? hitDirection.normalized
+                : Vector2.zero
         };
 
         foreach (var c in onDamageEv)

@@ -18,6 +18,13 @@ public class EnemyController : MonoBehaviour
     [Tooltip("피격 시 이동과 공격이 멈추는 그로기 시간(초). 0이면 사용하지 않는다.")]
     [SerializeField] private float staggerTime = 0.35f;
 
+    [Header("Knockback")]
+    [Tooltip("넉백이 유지되는 시간(초). 이 동안은 적이 스스로 속도를 멈추지 않는다.")]
+    [SerializeField] private float knockbackTime = 0.18f;
+
+    [Tooltip("받은 넉백 세기에 곱해지는 배율. 0이면 밀려나지 않는다.")]
+    [SerializeField] private float knockbackResistance = 1f;
+
     [Header("Wandering")]
     [SerializeField] private float wanderInterval = 2f;
     [SerializeField] private float stopDistance = 0.2f;
@@ -45,10 +52,36 @@ public class EnemyController : MonoBehaviour
     private float desiredFacing = 1f;
 
     private float staggerEndTime;
+    private float knockbackEndTime;
 
     public bool IsStaggered
     {
         get { return Time.time < staggerEndTime; }
+    }
+
+    public bool InKnockback
+    {
+        get { return Time.time < knockbackEndTime; }
+    }
+
+    public void ApplyKnockback(Vector2 direction, float power)
+    {
+        if (isDead || rb == null || knockbackResistance <= 0f || power <= 0f)
+            return;
+
+        if (direction.sqrMagnitude < 0.0001f)
+            return;
+
+        direction = direction.normalized;
+
+        float force = power * knockbackResistance;
+
+        rb.linearVelocity = new Vector2(
+            direction.x * force,
+            rb.linearVelocity.y + Mathf.Max(0f, direction.y * force * 0.5f)
+        );
+
+        knockbackEndTime = Time.time + knockbackTime;
     }
 
     private void Awake()
@@ -86,8 +119,6 @@ public class EnemyController : MonoBehaviour
 
         if (end > staggerEndTime)
             staggerEndTime = end;
-
-        StopHorizontal();
 
         OnStaggered();
     }
@@ -142,6 +173,9 @@ public class EnemyController : MonoBehaviour
     private void FixedUpdate()
     {
         if (isDead)
+            return;
+
+        if (InKnockback)
             return;
 
         if (IsStaggered)

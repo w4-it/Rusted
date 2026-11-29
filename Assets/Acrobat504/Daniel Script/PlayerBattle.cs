@@ -21,11 +21,55 @@ public class PlayerBattle : MonoBehaviour
     public AttackRange defaultAttack;
 
     [SerializeField] LayerMask enemyMask;
-    [SerializeField] float dashPower, dashTime;
+
+    [Header("Attack")]
+    [Tooltip("공격 1회 쿨타임(초)")]
+    [SerializeField] float attackCooldown = 0.5f;
+
+    [Tooltip("공격 중 이동이 막히는 시간(초). 공격 애니메이션 길이에 맞추세요.")]
+    [SerializeField] float attackLockTime = 0.25f;
+
+    [Tooltip("공격할 때 바라보는 쪽으로 살짝 돌진하는 속도. 0이면 돌진하지 않는다.")]
+    [SerializeField] float attackLungePower = 6f;
+
+    [Tooltip("돌진이 유지되는 시간(초)")]
+    [SerializeField] float attackLungeTime = 0.12f;
+
+    [Tooltip("공격에 맞은 적이 밀려나는 세기. 0이면 밀려나지 않는다.")]
+    [SerializeField] float attackKnockback = 7f;
+
+    [Tooltip("공격할 때 생성할 이펙트 프리팹")]
+    [SerializeField] GameObject attackEffectPrefab;
+
+    [Tooltip("이펙트가 생성될 위치 (공격 방향 기준 오프셋)")]
+    [SerializeField] Vector2 attackEffectOffset = new Vector2(1f, 0f);
+
+    [Header("Hurt Knockback")]
+    [Tooltip("피격 시 공격받은 방향으로 밀려나는 세기. 0이면 밀려나지 않는다.")]
+    [SerializeField] float hurtKnockback = 5f;
+
+    [Tooltip("피격 넉백이 유지되는 시간(초)")]
+    [SerializeField] float hurtKnockbackTime = 0.15f;
+
+    [Header("Dash (레이캐스트 순간이동)")]
+    [Tooltip("대시로 이동할 최대 거리")]
+    [SerializeField] float dashDistance = 4f;
+
+    [Tooltip("지형에 막히는지 검사할 레이어. 비워두면 아무것에도 막히지 않는다.")]
+    [SerializeField] LayerMask dashBlockMask;
+
+    [Tooltip("지형 검사에 쓰는 원 반지름. 플레이어 폭의 절반 정도로 두세요.")]
+    [SerializeField] float dashCastRadius = 0.3f;
+
+    [Tooltip("순간이동을 몇 등분해서 이동할지 결정하는 간격. 작을수록 잔상이 촘촘해진다.")]
+    [SerializeField] float dashStepSize = 0.5f;
 
     [Header("Dash Invincible / Pierce")]
     [Tooltip("대시 시작부터 무적이 유지되는 시간. 대시 시간보다 짧으면 대시 시간만큼 유지된다.")]
     [SerializeField] float dashInvincibleTime = 0.45f;
+
+    [Tooltip("적 레이어와의 물리 충돌을 항상 무시한다. 적에게 밀리거나 올라타지 않게 된다.")]
+    [SerializeField] bool alwaysPassThroughEnemy = true;
 
     [Tooltip("무적 동안 적 레이어와의 충돌을 무시해서 적을 통과한다.")]
     [SerializeField] bool dashPassThroughEnemy = true;
@@ -88,12 +132,32 @@ public class PlayerBattle : MonoBehaviour
 
     bool dashInvincible;
     bool passThroughActive;
+    bool isDead;
+
+    float attackLockEndTime;
+    float lungeEndTime;
+    float hurtKnockbackEndTime;
 
     readonly HashSet<EntityHealth> dashHitList = new HashSet<EntityHealth>();
 
     public bool IsInvincible
     {
         get { return dashInvincible; }
+    }
+
+    public bool IsDead
+    {
+        get { return isDead; }
+    }
+
+    public bool IsAttacking
+    {
+        get { return Time.time < attackLockEndTime; }
+    }
+
+    public bool MovementLocked
+    {
+        get { return isDead || inDash || IsAttacking || Time.time < hurtKnockbackEndTime; }
     }
 
     public float skill1Cool;
@@ -108,6 +172,9 @@ public class PlayerBattle : MonoBehaviour
         rigid = GetComponent<Rigidbody2D>();
         playerSprite = GetComponentInChildren<SpriteRenderer>();
         animater = GetComponent<PlayerAnimater>();
+
+        if (alwaysPassThroughEnemy)
+            SetEnemyPassThrough(true);
 
         maxSegments = ReadMaxSegments();
         dashGauge = MaxGauge;
@@ -161,7 +228,7 @@ public class PlayerBattle : MonoBehaviour
 
     void OnHurt(EntityHealth.Context ctx)
     {
-        if (inDash || dashInvincible)
+        if (inDash || dashInvincible || isDead)
         {
             ctx.canceled = true;
             return;
@@ -169,10 +236,48 @@ public class PlayerBattle : MonoBehaviour
 
         if (animater != null)
             animater.Hit();
+
+        ApplyHurtKnockback(ctx.hitDirection);
+    }
+
+    void ApplyHurtKnockback(Vector2 direction)
+    {
+        if (hurtKnockback <= 0f || rigid == null)
+            return;
+
+        if (direction.sqrMagnitude < 0.0001f)
+            return;
+
+        direction = direction.normalized;
+
+        rigid.linearVelocity = new Vector2(
+            direction.x * hurtKnockback,
+            rigid.linearVelocity.y
+        );
+
+        hurtKnockbackEndTime = Time.time + hurtKnockbackTime;
+        lungeEndTime = hurtKnockbackEndTime;
     }
 
     void OnDead(EntityHealth.Context ctx)
     {
+        if (isDead)
+            return;
+
+        isDead = true;
+
+        StopAllCoroutines();
+
+        inDash = false;
+        dashInvincible = false;
+        attackLockEndTime = 0f;
+        lungeEndTime = 0f;
+
+        movement.SetHovering(false);
+
+        if (rigid != null)
+            rigid.linearVelocity = new Vector2(0f, rigid.linearVelocity.y);
+
         if (animater != null)
             animater.Dead();
     }
@@ -180,6 +285,7 @@ public class PlayerBattle : MonoBehaviour
     void Update()
     {
         RefreshSegments();
+        UpdateLunge();
 
         if (movement.IsHovering)
         {
@@ -271,35 +377,40 @@ public class PlayerBattle : MonoBehaviour
 
         float originalGravity = rigid.gravityScale;
         rigid.gravityScale = 0f;
+        rigid.linearVelocity = Vector2.zero;
 
-        movement.SetVelocity(direction.normalized * dashPower);
+        lungeEndTime = 0f;
 
-        float elapsed = 0f;
-        float nextSpawn = 0f;
+        Vector2 start = rigid.position;
+        Vector2 dir = direction.normalized;
+        Vector2 end = FindDashEnd(start, dir);
 
-        while (elapsed < dashTime)
+        float distance = Vector2.Distance(start, end);
+        int steps = Mathf.Max(1, Mathf.CeilToInt(distance / Mathf.Max(0.05f, dashStepSize)));
+
+        for (int i = 1; i <= steps; i++)
         {
-            if (elapsed >= nextSpawn)
-            {
-                SpawnAfterImage();
-                nextSpawn += afterImageInterval;
-            }
+            Vector2 point = Vector2.Lerp(start, end, (float)i / steps);
 
+            rigid.position = point;
+            transform.position = point;
+
+            SpawnAfterImage();
             DashHitCheck();
 
-            elapsed += Time.deltaTime;
-            yield return null;
+            if (i < steps)
+                yield return new WaitForFixedUpdate();
         }
 
+        rigid.linearVelocity = new Vector2(0f, 0f);
         rigid.gravityScale = originalGravity;
-        movement.SetVelocity(Vector2.zero);
 
         inDash = false;
 
         if (gaugeDisplay != null)
             gaugeDisplay.Show();
 
-        float remain = dashInvincibleTime - elapsed;
+        float remain = dashInvincibleTime;
 
         while (remain > 0f)
         {
@@ -311,6 +422,31 @@ public class PlayerBattle : MonoBehaviour
 
         dashInvincible = false;
         dashHitList.Clear();
+    }
+
+    Vector2 FindDashEnd(Vector2 start, Vector2 dir)
+    {
+        float distance = dashDistance;
+
+        int mask = dashBlockMask.value;
+
+        if (mask == 0)
+            return start + dir * distance;
+
+        RaycastHit2D hit = Physics2D.CircleCast(
+            start,
+            dashCastRadius,
+            dir,
+            distance,
+            mask
+        );
+
+        if (hit.collider == null)
+            return start + dir * distance;
+
+        float safe = Mathf.Max(0f, hit.distance - dashCastRadius * 0.5f);
+
+        return start + dir * safe;
     }
 
     void DashHitCheck()
@@ -336,16 +472,23 @@ public class PlayerBattle : MonoBehaviour
 
             dashHitList.Add(enemyHealth);
 
+            Vector2 push = (Vector2)enemyHealth.transform.position - (Vector2)transform.position;
+
             enemyHealth.GetDamage(
                 stat.GetResultValue("attackDamage") * dashDamageMultiplier,
-                health
+                health,
+                push
             );
+
+            Knockback(enemyHealth, push, attackKnockback);
         }
     }
 
     void SetEnemyPassThrough(bool ignore)
     {
-        if (!dashPassThroughEnemy)
+        if (alwaysPassThroughEnemy)
+            ignore = true;
+        else if (!dashPassThroughEnemy)
             return;
 
         if (passThroughActive == ignore)
@@ -371,7 +514,8 @@ public class PlayerBattle : MonoBehaviour
 
     void OnDisable()
     {
-        SetEnemyPassThrough(false);
+        if (!alwaysPassThroughEnemy)
+            SetEnemyPassThrough(false);
 
         dashInvincible = false;
         inDash = false;
@@ -404,10 +548,14 @@ public class PlayerBattle : MonoBehaviour
 
     public bool Attack(Vector2 dir)
     {
-        if (atkCool > 0)
+        if (atkCool > 0 || isDead || inDash)
             return false;
 
-        atkCool = 0.5f;
+        atkCool = attackCooldown;
+        attackLockEndTime = Time.time + attackLockTime;
+
+        StartLunge(dir);
+        SpawnAttackEffect(dir);
 
         Vector2 offset = defaultAttack.offset;
         Vector2 size = defaultAttack.size;
@@ -432,14 +580,6 @@ public class PlayerBattle : MonoBehaviour
         Vector2 center = (Vector2)transform.position + offset;
         DrawBox(center, size);
 
-        Debug.Log("[공격] 중심 " + center + " / 크기 " + size + " / 마스크 " + mask + " / 콜라이더 " + targets.Length + "개");
-
-        if (targets.Length == 0 && mask != ~0)
-        {
-            foreach (Collider2D c in Physics2D.OverlapBoxAll(center, size, 0f))
-                Debug.Log("[공격] 마스크 밖에 있는 것: " + c.name + " (레이어: " + LayerMask.LayerToName(c.gameObject.layer) + ")");
-        }
-
         List<EntityHealth> hitList = new List<EntityHealth>();
 
         foreach (Collider2D target in targets)
@@ -447,31 +587,99 @@ public class PlayerBattle : MonoBehaviour
             EntityHealth enemyHealth = target.GetComponentInParent<EntityHealth>();
 
             if (enemyHealth == null)
-            {
-                Debug.Log("[공격] EntityHealth 없음: " + target.name);
                 continue;
-            }
 
             if (enemyHealth == health || enemyHealth.isDeath)
                 continue;
-
-            if (enemyHealth.GetComponent<EntityStat>() == null)
-                Debug.LogWarning("[공격] " + enemyHealth.name + " 에 EntityStat 이 없어서 피해가 안 들어감");
 
             if (hitList.Contains(enemyHealth))
                 continue;
 
             hitList.Add(enemyHealth);
 
+            Vector2 push = (Vector2)enemyHealth.transform.position - center;
+
+            if (push.sqrMagnitude < 0.0001f)
+                push = new Vector2(dir.x >= 0f ? 1f : -1f, 0f);
+
             enemyHealth.GetDamage(
                 stat.GetResultValue("attackDamage"),
-                health
+                health,
+                push
             );
+
+            Knockback(enemyHealth, push, attackKnockback);
         }
 
-        Debug.Log("[공격] 맞춘 적 " + hitList.Count + "명");
-
         return true;
+    }
+
+    void Knockback(EntityHealth victim, Vector2 direction, float power)
+    {
+        if (power <= 0f || victim == null)
+            return;
+
+        EnemyController enemy = victim.GetComponent<EnemyController>();
+
+        if (enemy != null)
+        {
+            enemy.ApplyKnockback(direction, power);
+            return;
+        }
+
+        Rigidbody2D body = victim.GetComponent<Rigidbody2D>();
+
+        if (body != null && direction.sqrMagnitude > 0.0001f)
+        {
+            direction = direction.normalized;
+
+            body.linearVelocity = new Vector2(
+                direction.x * power,
+                body.linearVelocity.y
+            );
+        }
+    }
+
+    void UpdateLunge()
+    {
+        if (inDash || lungeEndTime <= 0f)
+            return;
+
+        if (Time.time < lungeEndTime)
+            return;
+
+        lungeEndTime = 0f;
+
+        if (rigid != null)
+            rigid.linearVelocity = new Vector2(0f, rigid.linearVelocity.y);
+    }
+
+    void StartLunge(Vector2 dir)
+    {
+        if (attackLungePower <= 0f || attackLungeTime <= 0f)
+            return;
+
+        float sign = dir.x >= 0f ? 1f : -1f;
+
+        rigid.linearVelocity = new Vector2(sign * attackLungePower, rigid.linearVelocity.y);
+        lungeEndTime = Time.time + attackLungeTime;
+    }
+
+    void SpawnAttackEffect(Vector2 dir)
+    {
+        if (attackEffectPrefab == null)
+            return;
+
+        float sign = dir.x >= 0f ? 1f : -1f;
+
+        Vector3 spawn = transform.position
+            + new Vector3(attackEffectOffset.x * sign, attackEffectOffset.y, 0f);
+
+        GameObject effect = Instantiate(attackEffectPrefab, spawn, Quaternion.identity);
+
+        Vector3 scale = effect.transform.localScale;
+        scale.x = Mathf.Abs(scale.x) * sign;
+        effect.transform.localScale = scale;
     }
 
     void DrawBox(Vector2 c, Vector2 s)

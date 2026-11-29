@@ -35,6 +35,16 @@ public class HealthDisplay : MonoBehaviour
     private Coroutine routine;
     private int shownHealth;
 
+    public EntityStat Target
+    {
+        get { return target; }
+    }
+
+    public int LevelFrameCount
+    {
+        get { return levelFrames != null ? levelFrames.Length : 0; }
+    }
+
     private void Awake()
     {
         if (target == null)

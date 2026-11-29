@@ -18,6 +18,9 @@ public class DashGaugeDisplay : MonoBehaviour
     [SerializeField] private RectTransform segmentParent;
 
     [Header("표시 설정")]
+    [Tooltip("켜면 게이지가 항상 보인다. 꺼두면 사용하거나 충전할 때만 나타난다.")]
+    [SerializeField] private bool alwaysVisible = true;
+
     [SerializeField] private bool fillGradually = false;
     [SerializeField] private Color fullColor = new Color(0.4f, 0.85f, 1f);
     [SerializeField] private Color chargingColor = new Color(0.25f, 0.45f, 0.6f);
@@ -43,8 +46,8 @@ public class DashGaugeDisplay : MonoBehaviour
     private void Awake()
     {
         canvasGroup = GetComponent<CanvasGroup>();
-        canvasGroup.alpha = 0f;
-        targetAlpha = 0f;
+        canvasGroup.alpha = alwaysVisible ? 1f : 0f;
+        targetAlpha = canvasGroup.alpha;
 
         if (segments == null)
             segments = new Image[0];
@@ -54,6 +57,12 @@ public class DashGaugeDisplay : MonoBehaviour
 
     private void Update()
     {
+        if (alwaysVisible)
+        {
+            isWaitingForFullCharge = false;
+            targetAlpha = 1f;
+        }
+
         if (isWaitingForFullCharge)
         {
             if (hideTimer > 0f)
