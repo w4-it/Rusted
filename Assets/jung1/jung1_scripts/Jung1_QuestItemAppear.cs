@@ -22,18 +22,50 @@ public class Jung1_QuestItemAppear : MonoBehaviour
 
     void Update()
     {
-        if(Jung1_mainPartsQuest1.QuestObject && !only1)
+        if (Jung1_mainPartsQuest1.QuestObject && !only1)
         {
             only1 = true;
+
             texttinh.ClearText();
-            texttinh.textting("�Ʒ��� ������ ���ڸ� ã������!", 0.05f, 2f, true);
+            texttinh.textting("주요 파츠를 획득했습니다!", 0.05f, 2f, true);
+
+            // 랜덤 위치 설정
             RandomLocationItem();
+
+            // 상자 활성화
             box.SetActive(true);
+
+            // 플레이어 인벤토리 가져오기
+            InventorySystem inventory =
+                FindObjectOfType<InventorySystem>();
+
+            if (inventory != null)
+            {
+                // 주요 파츠 랜덤 선택
+                GameObject randomPart =
+                    Jung1_partsDrop.RandomMainPart();
+
+                // 파츠 오브젝트 생성
+                GameObject newPart =
+                    Instantiate(randomPart);
+
+                // 인벤토리에 등록
+                PartObject part = newPart.GetComponent<PartObject>();
+
+                if (part != null)
+                {
+                    inventory.GetPart(part);
+                }
+                else
+                {
+                    Destroy(newPart);
+                    Debug.LogError("주요 파츠에 PartObject가 없습니다.");
+                }
+            }
         }
-        
     }
 
-    
+
 
     void RandomLocationItem()
     {

@@ -23,6 +23,17 @@ public class PlayerBattle : MonoBehaviour
     public Rigidbody2D rigid;
     public float atkCool;  // 남은 공격 쿨타임. 0보다 크면 공격할 수 없다
 
+    [Header("Sound")]
+    [SerializeField] AudioSource audioSource;
+
+    [Header("Attack Sound")]
+    [SerializeField] AudioClip attackSound;
+    [SerializeField, Range(0f, 1f)] float attackVolume = 1f;
+
+    [Header("Dash Sound")]
+    [SerializeField] AudioClip dashSound;
+    [SerializeField, Range(0f, 1f)] float dashVolume = 1f;
+
     public AttackRange defaultAttack;
 
     // 적으로 취급할 레이어. 공격 판정과 통과 처리에 쓰인다
@@ -202,6 +213,9 @@ public class PlayerBattle : MonoBehaviour
         rigid = GetComponent<Rigidbody2D>();
         playerSprite = GetComponentInChildren<SpriteRenderer>();
         animater = GetComponent<PlayerAnimater>();
+
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
 
         originalGravityScale = rigid.gravityScale;
 
@@ -420,6 +434,10 @@ public class PlayerBattle : MonoBehaviour
     {
         inDash = true;
         dashInvincible = true;
+
+        // 대시가 실제로 시작될 때만 대시 사운드를 재생한다.
+        if (audioSource != null && dashSound != null)
+            audioSource.PlayOneShot(dashSound, dashVolume);
 
         dashHitList.Clear();
         SetEnemyPassThrough(true);
@@ -644,6 +662,10 @@ public class PlayerBattle : MonoBehaviour
 
         atkCool = attackCooldown;
         attackLockEndTime = Time.time + attackLockTime;
+
+        // 공격이 정상적으로 실행될 때만 공격 사운드를 재생한다.
+        if (audioSource != null && attackSound != null)
+            audioSource.PlayOneShot(attackSound, attackVolume);
 
         StartLunge(dir);
         SpawnAttackEffect(dir);
