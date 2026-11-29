@@ -115,14 +115,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RangedEnemyDetection
   target: {fileID: 0}
   detectionOrigin: {fileID: 5678976215783327286}
-  suspicionDistance: 12
-  detectionDistance: 8
+  suspicionDistance: 20
+  detectionDistance: 15
   detectBelow: 0
   requireLineOfSight: 0
   obstacleMask:
     serializedVersion: 2
     m_Bits: 0
-  tooCloseDistance: 4.29
+  tooCloseDistance: 15
 --- !u!114 &3836180237814089311
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -155,8 +155,8 @@ MonoBehaviour:
   projectileCount: 1
   spreadAngle: 0
   randomSpread: 0
-  burstCount: 1
-  burstInterval: 0.12
+  burstCount: 5
+  burstInterval: 0.02
   replayFireAnimation: 1
   idleState: Idle
   aimStartState: Aim_start
@@ -185,7 +185,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1
+  m_GravityScale: 6
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -436,6 +436,7 @@ MonoBehaviour:
   blinkCycles: 3
   blinkInterval: 0.06
   hideWhenEmpty: 0
+  absoluteMapping: 1
 --- !u!1 &2201509733382754009
 GameObject:
   m_ObjectHideFlags: 0
