@@ -1,23 +1,24 @@
+
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
 public class PartSlotUI : MonoBehaviour
 {
-    public Image partImage;
-    public TMP_Text partNameText;
+    public Image icon;
+    public TMP_Text partName;
 
-    public void SetPart(PartData data)
+    public void UpdateSlot(PartData data)
     {
         if (data == null)
         {
-            partImage.enabled = false;
-            partNameText.text = "";
+            icon.enabled = false;
+            partName.text = "EMPTY";
             return;
         }
 
-        partImage.enabled = true;
-        partImage.sprite = data.partSprite;
-        partNameText.text = data.partName;
+        icon.enabled = true;
+        icon.sprite = data.icon;
+        partName.text = data.partName;
     }
 }
