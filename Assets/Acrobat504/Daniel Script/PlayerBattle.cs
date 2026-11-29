@@ -133,6 +133,7 @@ public class PlayerBattle : MonoBehaviour
     bool dashInvincible;
     bool passThroughActive;
     bool isDead;
+    float originalGravityScale;
 
     float attackLockEndTime;
     float lungeEndTime;
@@ -172,6 +173,8 @@ public class PlayerBattle : MonoBehaviour
         rigid = GetComponent<Rigidbody2D>();
         playerSprite = GetComponentInChildren<SpriteRenderer>();
         animater = GetComponent<PlayerAnimater>();
+
+        originalGravityScale = rigid.gravityScale;
 
         if (alwaysPassThroughEnemy)
             SetEnemyPassThrough(true);
@@ -276,7 +279,10 @@ public class PlayerBattle : MonoBehaviour
         movement.SetHovering(false);
 
         if (rigid != null)
+        {
+            rigid.gravityScale = originalGravityScale;
             rigid.linearVelocity = new Vector2(0f, rigid.linearVelocity.y);
+        }
 
         if (animater != null)
             animater.Dead();
@@ -375,7 +381,6 @@ public class PlayerBattle : MonoBehaviour
         dashHitList.Clear();
         SetEnemyPassThrough(true);
 
-        float originalGravity = rigid.gravityScale;
         rigid.gravityScale = 0f;
         rigid.linearVelocity = Vector2.zero;
 
@@ -403,7 +408,7 @@ public class PlayerBattle : MonoBehaviour
         }
 
         rigid.linearVelocity = new Vector2(0f, 0f);
-        rigid.gravityScale = originalGravity;
+        rigid.gravityScale = originalGravityScale;
 
         inDash = false;
 
@@ -678,7 +683,7 @@ public class PlayerBattle : MonoBehaviour
         GameObject effect = Instantiate(attackEffectPrefab, spawn, Quaternion.identity);
 
         Vector3 scale = effect.transform.localScale;
-        scale.x = Mathf.Abs(scale.x) * sign;
+        scale.x = Mathf.Abs(scale.x) * -sign;
         effect.transform.localScale = scale;
     }
 

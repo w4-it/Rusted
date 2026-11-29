@@ -1,67 +1,70 @@
 
 using UnityEngine;
 
-[RequireComponent(typeof(Collider2D))]
-public class PartPickup : MonoBehaviour
+namespace Daniel
 {
-    [SerializeField] private PartData part;
-
-    [Tooltip("획득 시 오브젝트 제거")]
-    [SerializeField] private bool destroyOnPickup = true;
-
-    [Tooltip("획득 시 생성할 이펙트 (선택)")]
-    [SerializeField] private GameObject pickupEffect;
-
-    [Tooltip("파츠의 아이콘을 이 오브젝트 스프라이트로 자동 적용")]
-    [SerializeField] private bool useIconAsSprite = true;
-
-    void Reset()
+    [RequireComponent(typeof(Collider2D))]
+    public class PartPickup : MonoBehaviour
     {
-        Collider2D col = GetComponent<Collider2D>();
+        [SerializeField] private PartData part;
 
-        if (col != null)
-            col.isTrigger = true;
-    }
+        [Tooltip("획득 시 오브젝트 제거")]
+        [SerializeField] private bool destroyOnPickup = true;
 
-    void Start()
-    {
-        ApplyIcon();
-    }
+        [Tooltip("획득 시 생성할 이펙트 (선택)")]
+        [SerializeField] private GameObject pickupEffect;
 
-    void OnValidate()
-    {
-        if (!Application.isPlaying)
+        [Tooltip("파츠의 아이콘을 이 오브젝트 스프라이트로 자동 적용")]
+        [SerializeField] private bool useIconAsSprite = true;
+
+        void Reset()
+        {
+            Collider2D col = GetComponent<Collider2D>();
+
+            if (col != null)
+                col.isTrigger = true;
+        }
+
+        void Start()
+        {
             ApplyIcon();
-    }
+        }
 
-    void ApplyIcon()
-    {
-        if (!useIconAsSprite || part == null || part.icon == null)
-            return;
+        void OnValidate()
+        {
+            if (!Application.isPlaying)
+                ApplyIcon();
+        }
 
-        SpriteRenderer renderer = GetComponentInChildren<SpriteRenderer>();
+        void ApplyIcon()
+        {
+            if (!useIconAsSprite || part == null || part.icon == null)
+                return;
 
-        if (renderer != null)
-            renderer.sprite = part.icon;
-    }
+            SpriteRenderer renderer = GetComponentInChildren<SpriteRenderer>();
 
-    void OnTriggerEnter2D(Collider2D other)
-    {
-        if (part == null)
-            return;
+            if (renderer != null)
+                renderer.sprite = part.icon;
+        }
 
-        PlayerParts parts = other.GetComponentInParent<PlayerParts>();
+        void OnTriggerEnter2D(Collider2D other)
+        {
+            if (part == null)
+                return;
 
-        if (parts == null)
-            return;
+            PlayerParts parts = other.GetComponentInParent<PlayerParts>();
 
-        if (!parts.Equip(part))
-            return;
+            if (parts == null)
+                return;
 
-        if (pickupEffect != null)
-            Instantiate(pickupEffect, transform.position, Quaternion.identity);
+            if (!parts.Equip(part))
+                return;
 
-        if (destroyOnPickup)
-            Destroy(gameObject);
+            if (pickupEffect != null)
+                Instantiate(pickupEffect, transform.position, Quaternion.identity);
+
+            if (destroyOnPickup)
+                Destroy(gameObject);
+        }
     }
 }

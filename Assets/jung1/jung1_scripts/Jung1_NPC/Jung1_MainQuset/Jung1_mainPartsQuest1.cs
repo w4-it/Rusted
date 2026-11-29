@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
 
@@ -11,11 +11,11 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
     public static bool QuestObject;
     public string[] Mainword =
     {
-        "¿À! ÀşÀºÀÌ ÀßµÆ±¸¸¸",
-        "³» ÀÚ³×¿¡°Ô ºÎÅ¹ÇÏ³ª ÇÏ°Ú³×",
-        "³»°¡ ¾î¶² ¹°°ÇÀ» ÀÒ¾î¹ö·Á¼± ¸»ÀÌÁö",
-        "È¤½Ã ÀÚ³×°¡ Ã£¾ÆÁÙ ¼ö ÀÖ³ª?",
-        "Ã£´Â´Ù¸é ³»°¡ ²À »ç·ÊÇÏ°Ú³×"
+        "ì˜¤! ì Šì€ì´ ì˜ëêµ¬ë§Œ",
+        "ë‚´ ìë„¤ì—ê²Œ ë¶€íƒí•˜ë‚˜ í•˜ê² ë„¤",
+        "ë‚´ê°€ ì–´ë–¤ ë¬¼ê±´ì„ ìƒì–´ë²„ë ¤ì„  ë§ì´ì§€",
+        "í˜¹ì‹œ ìë„¤ê°€ ì°¾ì•„ì¤„ ìˆ˜ ìˆë‚˜?",
+        "ì°¾ëŠ”ë‹¤ë©´ ë‚´ê°€ ê¼­ ì‚¬ë¡€í•˜ê² ë„¤"
     };
 
     [SerializeField]
@@ -28,7 +28,7 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
         {
             isTalk = true;
             textting.ClearText();
-            textting.textting("\"E\"¸¦ ´­·¯ ´ëÈ­ÇÏ±â.", 0.05f, 0f, false);
+            textting.textting("\"E\"ë¥¼ ëˆŒëŸ¬ ëŒ€í™”í•˜ê¸°.", 0.05f, 0f, false);
             
         }
     }
@@ -80,7 +80,7 @@ public class Jung1_mainPartsQuest1 : MonoBehaviour
             {
                 only1 = true;
                 inQuest = false;
-                textting.textting("°Å¸®°¡ ¸Ö¾î Äù½ºÆ®°¡ Ãë¼Ò µÇ¾ú½À´Ï´Ù.", 0.05f, 1.5f, true);
+                textting.textting("ê±°ë¦¬ê°€ ë©€ì–´ í€˜ìŠ¤íŠ¸ê°€ ì·¨ì†Œ ë˜ì—ˆìŠµë‹ˆë‹¤.", 0.05f, 1.5f, true);
             }
         }
     }
