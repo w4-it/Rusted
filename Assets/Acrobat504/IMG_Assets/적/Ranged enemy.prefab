@@ -172,7 +172,7 @@ MonoBehaviour:
   fireSpawnDelay: 0.1
   fireTime: 0.2
   hitTime: 0.3
-  deadTime: 1
+  deadTime: 60
 --- !u!50 &1088094474709975661
 Rigidbody2D:
   serializedVersion: 5
@@ -535,7 +535,7 @@ MonoBehaviour:
   - {fileID: -7494232495914340873, guid: 32521a4ddfa2080a9d92f574bdd238a9, type: 3}
   blinkCycles: 3
   blinkInterval: 0.06
-  hideWhenEmpty: 0
+  hideWhenEmpty: 1
   absoluteMapping: 1
 --- !u!1 &8910491151087548859
 GameObject:

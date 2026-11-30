@@ -85,6 +85,9 @@ public class PlayerBattle : MonoBehaviour
     [Tooltip("대시로 이동할 최대 거리")]
     [SerializeField] float dashDistance = 4f;
 
+    [Tooltip("대시 이동 속도. 값이 클수록 빠르다.")]
+    [SerializeField] float dashSpeed = 30f;
+
     [Tooltip("지형에 막히는지 검사할 레이어. 비워두면 PlayerMovement 의 바닥 레이어를 대신 쓴다.")]
     [SerializeField] LayerMask dashBlockMask;
 
@@ -328,8 +331,6 @@ public class PlayerBattle : MonoBehaviour
         attackLockEndTime = 0f;
         lungeEndTime = 0f;
 
-        movement.SetHovering(false);
-
         if (rigid != null)
         {
             rigid.gravityScale = originalGravityScale;
@@ -345,27 +346,8 @@ public class PlayerBattle : MonoBehaviour
         RefreshSegments();
         UpdateLunge();
 
-        if (movement.IsHovering)
-        {
-            if (movement.OnGround() || dashGauge <= 0f)
-            {
-                movement.SetHovering(false);
-            }
-            else
-            {
-                dashGauge = Mathf.Max(
-                    dashGauge - hoverDrainRate * Time.deltaTime,
-                    0f
-                );
-
-                if (gaugeDisplay != null)
-                    gaugeDisplay.KeepVisible();
-
-                if (dashGauge <= 0f)
-                    movement.SetHovering(false);
-            }
-        }
-        else if (!inDash && dashGauge < MaxGauge)
+       
+       if (!inDash && dashGauge < MaxGauge)
         {
             if (gaugeDisplay != null)
                 gaugeDisplay.StartRecharge();
@@ -402,8 +384,6 @@ public class PlayerBattle : MonoBehaviour
         if (value && (movement.OnGround() || dashGauge <= 0f))
             return;
 
-        movement.SetHovering(value);
-
         if (value && gaugeDisplay != null)
             gaugeDisplay.Show();
     }
@@ -420,8 +400,6 @@ public class PlayerBattle : MonoBehaviour
         // 땅에 서서 아래로 대시하면 바닥에 박히므로 좌우 방향으로 바꿔준다
         if (direction.y < 0 && movement.OnGround())
             direction = new Vector2(direction.x >= 0 ? 1 : -1, 0);
-
-        movement.SetHovering(false);
 
         UseSegments(dashSegmentCost);
 
@@ -455,21 +433,21 @@ public class PlayerBattle : MonoBehaviour
 
         // 거리를 간격으로 나눠 몇 번에 나눠 갈지 정한다
         float distance = Vector2.Distance(start, end);
-        int steps = Mathf.Max(1, Mathf.CeilToInt(distance / DashStepSize));
+        float traveled = 0f;
 
-        for (int i = 1; i <= steps; i++)
+        while (traveled < distance)
         {
-            Vector2 point = Vector2.Lerp(start, end, (float)i / steps);
+            traveled = Mathf.Min(traveled + dashSpeed * Time.fixedDeltaTime, distance);
 
-            // 둘 다 바꿔야 물리와 화면이 같이 따라온다
+            Vector2 point = Vector2.Lerp(start, end, traveled / distance);
+
             rigid.position = point;
             transform.position = point;
 
             SpawnAfterImage();
             DashHitCheck();
 
-            if (i < steps)
-                yield return new WaitForFixedUpdate();
+            yield return new WaitForFixedUpdate();
         }
 
         rigid.linearVelocity = new Vector2(0f, 0f);
@@ -514,8 +492,6 @@ public class PlayerBattle : MonoBehaviour
 
             // 인스펙터에서 비워뒀으면 바닥 판정에 쓰는 레이어를 그대로 가져온다.
             // 여기서 0을 그대로 돌려주면 대시가 벽과 바닥을 전부 통과해버린다
-            if (movement != null)
-                return movement.GroundMask.value;
 
             return 0;
         }

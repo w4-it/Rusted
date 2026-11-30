@@ -1,11 +1,15 @@
 
 using UnityEngine;
 
-// 플레이어의 이동, 점프, 공중부양(호버링), 접지 판정과 이동 사운드를 담당한다.
+// 플레이어의 이동, 점프, 접지 판정과 이동 사운드를 담당한다.
 public class PlayerMovement : MonoBehaviour
 {
     private Rigidbody2D rigid;
     private EntityStat stat;
+
+    [Header("Movement")]
+    [SerializeField] private float acceleration = 50f;
+    [SerializeField] private float deceleration = 70f;
 
     [Header("Jump")]
     public float jumpPower = 12f;
@@ -34,31 +38,13 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private AudioSource landAudioSource;
     [SerializeField] private AudioClip landSound;
 
-    [Header("Hover Start Sound")]
-    [SerializeField] private AudioSource hoverStartAudioSource;
-    [SerializeField] private AudioClip hoverStartSound;
-
-    [Header("Hover End Sound")]
-    [SerializeField] private AudioSource hoverEndAudioSource;
-    [SerializeField] private AudioClip hoverEndSound;
-
     private float nextWalkSoundTime;
-
     private bool wasGrounded;
-
-    private float originalGravityScale;
-    private bool isHovering;
-
-    public bool IsHovering => isHovering;
-
-    public LayerMask GroundMask => groundMask_;
 
     void Awake()
     {
         rigid = GetComponent<Rigidbody2D>();
         stat = GetComponent<EntityStat>();
-
-        originalGravityScale = rigid.gravityScale;
 
         wasGrounded = OnGround();
     }
@@ -67,29 +53,13 @@ public class PlayerMovement : MonoBehaviour
     {
         bool grounded = OnGround();
 
-        if (isHovering)
-        {
-            if (grounded)
-            {
-                SetHovering(false);
-            }
-            else
-            {
-                rigid.gravityScale = 0f;
-                rigid.linearVelocity = new Vector2(
-                    rigid.linearVelocity.x,
-                    0f
-                );
-            }
-        }
-
         if (grounded && rigid.linearVelocity.y <= 0.01f)
         {
             currentJumpCount = 0;
         }
 
         // 착지 사운드
-        if (grounded && !wasGrounded && !isHovering)
+        if (grounded && !wasGrounded)
         {
             PlaySound(landAudioSource, landSound);
         }
@@ -97,50 +67,35 @@ public class PlayerMovement : MonoBehaviour
         wasGrounded = grounded;
     }
 
-    // 호버링 설정
-    public void SetHovering(bool value)
-    {
-        if (value && (OnGround() || isHovering))
-            return;
-
-        if (isHovering == value)
-            return;
-
-        isHovering = value;
-
-        if (isHovering)
-        {
-            rigid.gravityScale = 0f;
-
-            rigid.linearVelocity = new Vector2(
-                rigid.linearVelocity.x,
-                0f
-            );
-
-            PlaySound(hoverStartAudioSource, hoverStartSound);
-        }
-        else
-        {
-            rigid.gravityScale = originalGravityScale;
-
-            PlaySound(hoverEndAudioSource, hoverEndSound);
-        }
-    }
-
-    // 좌우 이동
+    // 가속도를 이용한 좌우 이동
     public void Move(Vector2 axis)
     {
         float moveSpeed = stat.GetResultValue("moveSpeed");
 
-        transform.Translate(
-            axis.normalized * moveSpeed * Time.deltaTime
+        float targetSpeed = axis.x * moveSpeed;
+
+        float currentSpeed = rigid.linearVelocity.x;
+
+        // 입력이 있으면 가속, 입력이 없으면 감속
+        float changeRate = Mathf.Abs(axis.x) > 0.01f
+            ? acceleration
+            : deceleration;
+
+        float newSpeed = Mathf.MoveTowards(
+            currentSpeed,
+            targetSpeed,
+            changeRate * Time.deltaTime
+        );
+
+        rigid.linearVelocity = new Vector2(
+            newSpeed,
+            rigid.linearVelocity.y
         );
 
         // 지면 이동 사운드
-        if (axis.sqrMagnitude > 0.01f &&
+        if (Mathf.Abs(axis.x) > 0.01f &&
             OnGround() &&
-            rigid.linearVelocity.y <= 0.01f &&
-            !isHovering)
+            rigid.linearVelocity.y <= 0.01f)
         {
             if (Time.time >= nextWalkSoundTime)
             {
@@ -199,9 +154,6 @@ public class PlayerMovement : MonoBehaviour
             if (battle != null && !battle.UseJumpGauge())
                 return false;
         }
-
-        // 호버링 해제
-        SetHovering(false);
 
         // 점프 사운드
         if (currentJumpCount == 0)

@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/hayounglee/main.unity
+    guid: ed3fca87554246641af397ac3f37e096
+  - enabled: 1
     path: Assets/hayounglee/map.unity
     guid: 2e1c5cedaa8767145a0f83d7cf5a6119
   - enabled: 0
