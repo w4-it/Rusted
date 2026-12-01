@@ -3285,6 +3285,7 @@ MonoBehaviour:
   blackimage: {fileID: 918015968}
   player: {fileID: 2016316252}
   speed: 5
+  waitTime: 1.5
   backGroundFallow: {fileID: 0}
   heartUI: {fileID: 0}
 --- !u!50 &299509358
@@ -797119,8 +797120,8 @@ Transform:
   m_GameObject: {fileID: 885850722}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -42.9474, y: -5.8, z: 0}
-  m_LocalScale: {x: 29.895504, y: 43.85542, z: 1}
+  m_LocalPosition: {x: -41.5769, y: -5.8, z: 0}
+  m_LocalScale: {x: 27.154085, y: 43.85542, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -800624,6 +800625,18 @@ PrefabInstance:
       propertyPath: target
       value: 
       objectReference: {fileID: 2016316252}
+    - target: {fileID: 9063025710376824083, guid: f671de2c62a3e024ab6f27862c493685, type: 3}
+      propertyPath: tooCloseDistance
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063025710376824083, guid: f671de2c62a3e024ab6f27862c493685, type: 3}
+      propertyPath: detectionDistance
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 9063025710376824083, guid: f671de2c62a3e024ab6f27862c493685, type: 3}
+      propertyPath: requireLineOfSight
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -809206,6 +809219,7 @@ MonoBehaviour:
   blackimage: {fileID: 918015968}
   player: {fileID: 2016316252}
   speed: 5
+  waitTime: 1.5
   backGroundFallow: {fileID: 0}
   heartUI: {fileID: 0}
 --- !u!61 &1602154668
@@ -809392,6 +809406,7 @@ MonoBehaviour:
   blackimage: {fileID: 918015968}
   player: {fileID: 2016316252}
   speed: 5
+  waitTime: 1.5
   backGroundFallow: {fileID: 0}
   heartUI: {fileID: 0}
 --- !u!61 &1603249892
@@ -814532,7 +814547,7 @@ PrefabInstance:
     - target: {fileID: 3836180237814089311, guid: 8add9bf5eb9f663408c8af8fdbf19a89, type: 3}
       propertyPath: shootSound
       value: 
-      objectReference: {fileID: 8300000, guid: 2f6e552242948014796e1b1fda2580f7, type: 3}
+      objectReference: {fileID: 8300000, guid: 6408b1eabea00fe4bb624206bfcbea1c, type: 3}
     - target: {fileID: 4513343404480502486, guid: 8add9bf5eb9f663408c8af8fdbf19a89, type: 3}
       propertyPath: m_SortingLayer
       value: -2
@@ -815354,6 +815369,7 @@ GameObject:
   - component: {fileID: 2016316238}
   - component: {fileID: 2016316253}
   - component: {fileID: 2016316254}
+  - component: {fileID: 2016316255}
   m_Layer: 12
   m_Name: Player
   m_TagString: Player
@@ -815368,7 +815384,7 @@ BoxCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2016316237}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Density: 1
   m_Material: {fileID: 0}
@@ -815405,7 +815421,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.22, y: 3.5455635}
+  m_Size: {x: 2.22, y: 3.5}
   m_EdgeRadius: 0
 --- !u!114 &2016316239
 MonoBehaviour:
@@ -815608,11 +815624,11 @@ MonoBehaviour:
   walkSound: {fileID: 0}
   walkSoundInterval: 0.35
   jumpAudioSource: {fileID: 2016316254}
-  jumpSound: {fileID: 8300000, guid: 1be87ca704f94064db099436737c6aab, type: 3}
+  jumpSound: {fileID: 8300000, guid: 3179d906f932d574f8cbd56cbc0d9902, type: 3}
   doubleJumpAudioSource: {fileID: 2016316254}
   doubleJumpSound: {fileID: 8300000, guid: 56ba630c5b757454c8a7f1387056fbac, type: 3}
   landAudioSource: {fileID: 2016316254}
-  landSound: {fileID: 8300000, guid: 1be87ca704f94064db099436737c6aab, type: 3}
+  landSound: {fileID: 8300000, guid: 3179d906f932d574f8cbd56cbc0d9902, type: 3}
 --- !u!114 &2016316249
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -815804,7 +815820,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 0.136
+  m_Volume: 0.272
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -815888,6 +815904,43 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!70 &2016316255
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2016316237}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Size: {x: 1.2, y: 3.4}
+  m_Direction: 0
 --- !u!1 &2025029954
 GameObject:
   m_ObjectHideFlags: 0

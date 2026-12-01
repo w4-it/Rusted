@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class PlayerAnimater : MonoBehaviour
@@ -11,11 +12,20 @@ public class PlayerAnimater : MonoBehaviour
 
     bool isDead;
 
+    // 이전 접지 상태
+    bool wasGrounded = true;
+
     void Start()
     {
         animator = GetComponent<Animator>();
         stat = GetComponent<EntityStat>();
         movement = GetComponent<PlayerMovement>();
+
+        // 시작 시 실제 접지 상태 확인
+        if (movement != null)
+        {
+            wasGrounded = movement.OnGround();
+        }
     }
 
     public void SetMoving(bool val, Vector2 axis)
@@ -66,6 +76,14 @@ public class PlayerAnimater : MonoBehaviour
 
         animator.SetFloat("velocityY", velocityY);
         animator.SetBool("isGrounded", grounded);
+
+        // 지면에서 공중으로 진입한 순간
+        if (wasGrounded && !grounded)
+        {
+            animator.SetTrigger("Jump");
+        }
+
+        wasGrounded = grounded;
     }
 
     public void SetGrounded(bool val)
