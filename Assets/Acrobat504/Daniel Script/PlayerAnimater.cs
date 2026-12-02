@@ -21,7 +21,6 @@ public class PlayerAnimater : MonoBehaviour
         stat = GetComponent<EntityStat>();
         movement = GetComponent<PlayerMovement>();
 
-        // 시작 시 실제 접지 상태 확인
         if (movement != null)
         {
             wasGrounded = movement.OnGround();
@@ -77,7 +76,6 @@ public class PlayerAnimater : MonoBehaviour
         animator.SetFloat("velocityY", velocityY);
         animator.SetBool("isGrounded", grounded);
 
-        // 지면에서 공중으로 진입한 순간
         if (wasGrounded && !grounded)
         {
             animator.SetTrigger("Jump");
@@ -127,6 +125,33 @@ public class PlayerAnimater : MonoBehaviour
         animator.SetBool("isMoving", false);
 
         animator.SetTrigger("Dead");
+    }
+
+    // 부활 시 애니메이션 초기화
+    public void Revive()
+    {
+        if (animator == null)
+            return;
+
+        isDead = false;
+
+        // 사망 애니메이션 상태 초기화
+        animator.Rebind();
+        animator.Update(0f);
+
+        animator.ResetTrigger("Dead");
+        animator.ResetTrigger("Hit");
+        animator.ResetTrigger("Attack");
+        animator.ResetTrigger("Jump");
+
+        animator.SetBool("isMoving", false);
+
+        bool grounded = movement != null && movement.OnGround();
+
+        animator.SetBool("isGrounded", grounded);
+        animator.SetFloat("velocityY", 0f);
+
+        wasGrounded = grounded;
     }
 
     public void Play(string id)

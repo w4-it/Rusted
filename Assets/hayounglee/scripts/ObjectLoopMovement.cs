@@ -8,7 +8,7 @@ public class ObjectLoopMovement : MonoBehaviour
 
     [Header("Loop")]
     [SerializeField] private bool useLoop = true;
-    [SerializeField] private float endX = 10f;
+    [SerializeField] private float endX = 350f;
 
     [Header("Random Y Position")]
     [SerializeField] private bool useRandomY = true;
@@ -17,12 +17,13 @@ public class ObjectLoopMovement : MonoBehaviour
 
     [Header("Trigger")]
     [SerializeField] private bool useTrigger = true;
-    [SerializeField] private string triggerTag = "StartTrigger";
 
     private Vector3 startPosition;
     private bool isMoving = false;
 
-    void Start()
+    private float moveDirection;
+
+    private void Start()
     {
         // 처음 위치 저장
         startPosition = transform.position;
@@ -34,20 +35,34 @@ public class ObjectLoopMovement : MonoBehaviour
             transform.position = startPosition;
         }
 
+        // 이동 방향 결정
+        moveDirection = Mathf.Sign(endX - startPosition.x);
+
         // 트리거를 사용하지 않으면 즉시 이동
         isMoving = !useTrigger;
     }
 
-    void Update()
+    private void Update()
     {
         if (!isMoving)
             return;
 
-        // X축 이동
-        float nextX = transform.position.x + speed * Time.deltaTime;
+        // 목표 위치 계산
+        Vector3 targetPosition = new Vector3(
+            endX,
+            transform.position.y,
+            transform.position.z
+        );
 
-        // 목표 좌표 도달
-        if (nextX >= endX)
+        // 목표 지점까지 부드럽게 이동
+        transform.position = Vector3.MoveTowards(
+            transform.position,
+            targetPosition,
+            speed * Time.deltaTime
+        );
+
+        // 목표 지점 도달 확인
+        if (Mathf.Approximately(transform.position.x, endX))
         {
             if (useLoop)
             {
@@ -56,34 +71,20 @@ public class ObjectLoopMovement : MonoBehaviour
             }
             else
             {
-                // 끝 좌표에서 정지
-                transform.position = new Vector3(
-                    endX,
-                    transform.position.y,
-                    transform.position.z
-                );
-
+                // 이동 완전 정지
+                transform.position = targetPosition;
                 isMoving = false;
             }
-
-            return;
         }
-
-        transform.position = new Vector3(
-            nextX,
-            transform.position.y,
-            transform.position.z
-        );
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    // 외부 트리거에서 호출
+    public void StartMovement()
     {
         if (!useTrigger || isMoving)
             return;
 
-        if (other.CompareTag(triggerTag))
-        {
-            isMoving = true;
-        }
+        isMoving = true;
+        Debug.Log("이동 시작!");
     }
 }

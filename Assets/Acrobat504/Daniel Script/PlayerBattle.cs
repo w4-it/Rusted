@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 공격 판정 상자 하나를 인스펙터에서 편집하기 위한 묶음.
-// offset 은 플레이어 기준 위치, size 는 상자 크기다.
 [System.Serializable]
 public struct AttackRange
 {
@@ -13,15 +12,13 @@ public struct AttackRange
 }
 
 // 플레이어의 전투 전반을 담당한다.
-// 공격, 대시, 넉백, 행동 게이지, 이펙트 생성, 사망 처리가 전부 여기에 있다.
-// 이동은 PlayerMovement, 입력은 PlayerInput 이 따로 맡는다.
 public class PlayerBattle : MonoBehaviour
 {
     public EntityHealth health;
     public PlayerMovement movement;
     public EntityStat stat;
     public Rigidbody2D rigid;
-    public float atkCool;  // 남은 공격 쿨타임. 0보다 크면 공격할 수 없다
+    public float atkCool;
 
     [Header("Sound")]
     [SerializeField] AudioSource audioSource;
@@ -36,98 +33,49 @@ public class PlayerBattle : MonoBehaviour
 
     public AttackRange defaultAttack;
 
-    // 적으로 취급할 레이어. 공격 판정과 통과 처리에 쓰인다
     [SerializeField] LayerMask enemyMask;
 
     [Header("Attack")]
-    [Tooltip("공격 1회 쿨타임(초)")]
     [SerializeField] float attackCooldown = 0.5f;
-
-    [Tooltip("공격 중 이동이 막히는 시간(초). 공격 애니메이션 길이에 맞추세요.")]
     [SerializeField] float attackLockTime = 0.25f;
-
-    [Tooltip("공격할 때 바라보는 쪽으로 살짝 돌진하는 속도. 0이면 돌진하지 않는다.")]
     [SerializeField] float attackLungePower = 6f;
-
-    [Tooltip("돌진이 유지되는 시간(초)")]
     [SerializeField] float attackLungeTime = 0.12f;
-
-    [Tooltip("공격에 맞은 적이 밀려나는 세기. 0이면 밀려나지 않는다.")]
     [SerializeField] float attackKnockback = 7f;
-
-    [Tooltip("공격할 때 생성할 이펙트 프리팹")]
     [SerializeField] GameObject attackEffectPrefab;
-
-    [Tooltip("이펙트가 생성될 위치 (공격 방향 기준 오프셋)")]
     [SerializeField] Vector2 attackEffectOffset = new Vector2(1f, 0f);
 
     [Header("Dash Effect")]
-    [Tooltip("대시(돌진)할 때 생성할 이펙트 프리팹")]
     [SerializeField] GameObject dashEffectPrefab;
-
-    [Tooltip("이펙트가 생성될 위치 (대시 방향 기준 오프셋)")]
     [SerializeField] Vector2 dashEffectOffset = new Vector2(-0.5f, 0f);
-
-    [Tooltip("대시 방향에 맞춰 이펙트를 회전시킨다. 끄면 좌우 반전만 한다.")]
     [SerializeField] bool rotateDashEffect = true;
-
-    [Tooltip("이펙트 원본 그림이 오른쪽을 향하고 있으면 체크. 끄면 왼쪽을 향하는 것으로 본다.")]
     [SerializeField] bool dashEffectFacesRight = false;
 
     [Header("Hurt Knockback")]
-    [Tooltip("피격 시 공격받은 방향으로 밀려나는 세기. 0이면 밀려나지 않는다.")]
     [SerializeField] float hurtKnockback = 5f;
-
-    [Tooltip("피격 넉백이 유지되는 시간(초)")]
     [SerializeField] float hurtKnockbackTime = 0.15f;
 
     [Header("Dash (레이캐스트 순간이동)")]
-    [Tooltip("대시로 이동할 최대 거리")]
     [SerializeField] float dashDistance = 4f;
-
-    [Tooltip("대시 이동 속도. 값이 클수록 빠르다.")]
     [SerializeField] float dashSpeed = 30f;
-
-    [Tooltip("지형에 막히는지 검사할 레이어. 비워두면 PlayerMovement 의 바닥 레이어를 대신 쓴다.")]
     [SerializeField] LayerMask dashBlockMask;
-
-    [Tooltip("지형 검사에 쓰는 원 반지름. 플레이어 폭의 절반 정도로 두세요. 0이면 0.3 으로 본다.")]
     [SerializeField] float dashCastRadius = 0.3f;
-
-    [Tooltip("순간이동을 몇 등분해서 이동할지 결정하는 간격. 작을수록 잔상이 촘촘해진다. 0이면 0.5 로 본다.")]
     [SerializeField] float dashStepSize = 0.5f;
 
     [Header("Dash Invincible / Pierce")]
-    [Tooltip("대시 시작부터 무적이 유지되는 시간. 대시 시간보다 짧으면 대시 시간만큼 유지된다.")]
     [SerializeField] float dashInvincibleTime = 0.45f;
-
-    [Tooltip("적 레이어와의 물리 충돌을 항상 무시한다. 적에게 밀리거나 올라타지 않게 된다.")]
     [SerializeField] bool alwaysPassThroughEnemy = true;
-
-    [Tooltip("무적 동안 적 레이어와의 충돌을 무시해서 적을 통과한다.")]
     [SerializeField] bool dashPassThroughEnemy = true;
-
-    [Tooltip("대시로 적을 칠 때 공격력에 곱해지는 배율")]
     [SerializeField] float dashDamageMultiplier = 1f;
-
-    [Tooltip("대시 중 적을 찾는 판정 상자 크기")]
     [SerializeField] Vector2 dashHitSize = new Vector2(1.2f, 1.4f);
-
-    [Tooltip("같은 적을 대시 한 번에 여러 번 때리지 않게 한다.")]
     [SerializeField] bool dashHitOncePerTarget = true;
-    // 대시할 때 남는 잔상 설정
+
     [SerializeField] float afterImageInterval = 0.03f;
     [SerializeField] float afterImageFadeTime = 0.3f;
     [SerializeField] Color afterImageColor = new Color(0.5f, 0.8f, 1f, 0.6f);
 
     [Header("Action Gauge (칸 게이지)")]
-    [Tooltip("칸 1개당 게이지 양. 기본 칸 수는 EntityStat 의 gaugeSegment 스탯이 정한다.")]
     [SerializeField] float gaugePerSegment = 50f;
-
-    [Tooltip("대시 1회에 소모하는 칸 수")]
     [SerializeField, Min(1)] int dashSegmentCost = 1;
-
-    [Tooltip("2단 점프 1회에 소모하는 칸 수")]
     [SerializeField, Min(1)] int jumpSegmentCost = 1;
 
     [SerializeField] float dashChargeRate = 20f;
@@ -135,10 +83,8 @@ public class PlayerBattle : MonoBehaviour
 
     [SerializeField] DashGaugeDisplay gaugeDisplay;
 
-    // 현재 게이지 양. 칸이 아니라 연속된 수치로 들고 있다가 칸 단위로 환산해서 쓴다
     public float dashGauge;
 
-    // 지금 쓸 수 있는 최대 칸 수. 파츠로 늘어날 수 있어서 매 프레임 확인한다
     int maxSegments = 1;
 
     public int MaxSegments
@@ -146,13 +92,11 @@ public class PlayerBattle : MonoBehaviour
         get { return maxSegments; }
     }
 
-    // 칸 수에 칸당 양을 곱한 전체 게이지 양
     public float MaxGauge
     {
         get { return maxSegments * gaugePerSegment; }
     }
 
-    // 지금 몇 칸이 꽉 차 있는지. 반 칸은 세지 않는다
     public int FilledSegments
     {
         get { return Mathf.FloorToInt(dashGauge / gaugePerSegment); }
@@ -166,21 +110,18 @@ public class PlayerBattle : MonoBehaviour
     SpriteRenderer playerSprite;
     PlayerAnimater animater;
 
-    // 대시 중인지. 이 동안은 입력도 막히고 중력도 꺼진다
     public bool inDash;
 
     bool dashInvincible;
     bool passThroughActive;
     bool isDead;
-    // 시작할 때의 중력값. 대시가 끝나거나 죽었을 때 이 값으로 되돌린다.
-    // 코루틴이 중간에 끊겨도 복구할 수 있도록 필드로 보관한다
+
     float originalGravityScale;
 
     float attackLockEndTime;
     float lungeEndTime;
     float hurtKnockbackEndTime;
 
-    // 이번 대시에서 이미 때린 적들. 같은 적을 여러 번 때리지 않게 한다
     readonly HashSet<EntityHealth> dashHitList = new HashSet<EntityHealth>();
 
     public bool IsInvincible
@@ -198,10 +139,13 @@ public class PlayerBattle : MonoBehaviour
         get { return Time.time < attackLockEndTime; }
     }
 
-    // 이동이 막혀야 하는 상태인지. PlayerController 가 매 프레임 이 값을 본다
     public bool MovementLocked
     {
-        get { return isDead || inDash || IsAttacking || Time.time < hurtKnockbackEndTime; }
+        get
+        {
+            return isDead || inDash || IsAttacking ||
+                   Time.time < hurtKnockbackEndTime;
+        }
     }
 
     public float skill1Cool;
@@ -238,16 +182,17 @@ public class PlayerBattle : MonoBehaviour
         health.OnDeath(OnDead);
     }
 
-    // 스탯에서 칸 수를 읽어온다. 최소 1칸은 보장한다
     int ReadMaxSegments()
     {
         if (stat == null)
             return 1;
 
-        return Mathf.Max(1, Mathf.RoundToInt(stat.GetResultValue("gaugeSegment")));
+        return Mathf.Max(
+            1,
+            Mathf.RoundToInt(stat.GetResultValue("gaugeSegment"))
+        );
     }
 
-    // 파츠로 칸 수가 바뀌었는지 확인하고 바뀌었으면 반영한다
     void RefreshSegments()
     {
         int current = ReadMaxSegments();
@@ -258,7 +203,6 @@ public class PlayerBattle : MonoBehaviour
         int previous = maxSegments;
         maxSegments = current;
 
-        // 칸이 늘어난 만큼은 채워진 상태로 준다. 늘자마자 빈 칸이면 허무하기 때문
         if (current > previous)
             dashGauge += (current - previous) * gaugePerSegment;
 
@@ -271,7 +215,6 @@ public class PlayerBattle : MonoBehaviour
         }
     }
 
-    // 지금 모습을 복사한 잔상을 하나 만든다
     void SpawnAfterImage()
     {
         GameObject ghost = new GameObject("AfterImage");
@@ -279,7 +222,6 @@ public class PlayerBattle : MonoBehaviour
         image.Init(playerSprite, afterImageColor, afterImageFadeTime);
     }
 
-    // 맞았을 때 호출된다. 무적이면 여기서 피격 자체를 취소한다
     void OnHurt(EntityHealth.Context ctx)
     {
         if (inDash || dashInvincible || isDead)
@@ -294,7 +236,6 @@ public class PlayerBattle : MonoBehaviour
         ApplyHurtKnockback(ctx.hitDirection);
     }
 
-    // 맞은 방향으로 밀려나게 한다
     void ApplyHurtKnockback(Vector2 direction)
     {
         if (hurtKnockback <= 0f || rigid == null)
@@ -314,7 +255,7 @@ public class PlayerBattle : MonoBehaviour
         lungeEndTime = hurtKnockbackEndTime;
     }
 
-    // 죽었을 때 호출된다. 진행 중이던 동작을 전부 멈추고 상태를 정리한다
+    // 사망 처리
     void OnDead(EntityHealth.Context ctx)
     {
         if (isDead)
@@ -322,23 +263,71 @@ public class PlayerBattle : MonoBehaviour
 
         isDead = true;
 
-        // 대시 등 진행 중인 코루틴을 전부 끊는다.
-        // 끊긴 코루틴은 뒷정리 코드를 실행하지 못하므로, 중력은 아래에서 직접 되돌린다
         StopAllCoroutines();
 
         inDash = false;
         dashInvincible = false;
+
         attackLockEndTime = 0f;
         lungeEndTime = 0f;
+        hurtKnockbackEndTime = 0f;
 
         if (rigid != null)
         {
             rigid.gravityScale = originalGravityScale;
-            rigid.linearVelocity = new Vector2(0f, rigid.linearVelocity.y);
+            rigid.linearVelocity = new Vector2(
+                0f,
+                rigid.linearVelocity.y
+            );
         }
 
         if (animater != null)
             animater.Dead();
+    }
+
+    // ==========================================
+    // 부활 처리
+    // ==========================================
+    public void Revive()
+    {
+        // 사망 상태 해제
+        isDead = false;
+
+        // 전투 상태 초기화
+        inDash = false;
+        dashInvincible = false;
+
+        attackLockEndTime = 0f;
+        lungeEndTime = 0f;
+        hurtKnockbackEndTime = 0f;
+
+        atkCool = 0f;
+
+        // 대시 타격 목록 초기화
+        dashHitList.Clear();
+
+        // 물리 상태 초기화
+        if (rigid != null)
+        {
+            rigid.linearVelocity = Vector2.zero;
+            rigid.gravityScale = originalGravityScale;
+        }
+
+        // 행동 게이지 전부 회복
+        dashGauge = MaxGauge;
+
+        if (gaugeDisplay != null)
+        {
+            gaugeDisplay.SetSegmentCount(maxSegments);
+            gaugeDisplay.SetGauge(dashGauge, MaxGauge);
+            gaugeDisplay.Show();
+            gaugeDisplay.FullCharge();
+        }
+
+        // 적과의 충돌 설정 복구
+        SetEnemyPassThrough(alwaysPassThroughEnemy);
+
+        Debug.Log("PlayerBattle 부활 완료");
     }
 
     void Update()
@@ -346,8 +335,7 @@ public class PlayerBattle : MonoBehaviour
         RefreshSegments();
         UpdateLunge();
 
-       
-       if (!inDash && dashGauge < MaxGauge)
+        if (!inDash && dashGauge < MaxGauge)
         {
             if (gaugeDisplay != null)
                 gaugeDisplay.StartRecharge();
@@ -363,7 +351,8 @@ public class PlayerBattle : MonoBehaviour
 
         if (atkCool > 0)
         {
-            atkCool -= Time.deltaTime * (1 + stat.GetResultValue("atkSpeed") / 100);
+            atkCool -= Time.deltaTime *
+                (1 + stat.GetResultValue("atkSpeed") / 100);
         }
 
         if (skill1Cool > 0)
@@ -375,7 +364,7 @@ public class PlayerBattle : MonoBehaviour
             gaugeDisplay.SetGauge(dashGauge, MaxGauge);
     }
 
-    // 공중부양을 켜고 끈다. 게이지가 없거나 땅에 있으면 켜지지 않는다
+    // 공중부양
     public void SetHovering(bool value)
     {
         if (inDash)
@@ -388,32 +377,32 @@ public class PlayerBattle : MonoBehaviour
             gaugeDisplay.Show();
     }
 
-    // 대시를 시작한다. 게이지가 모자라면 아무 일도 일어나지 않는다
+    // 대시 시작
     public void Dash(Vector2 direction)
     {
-        if (inDash)
+        if (isDead || inDash)
             return;
 
         if (!HasSegments(dashSegmentCost))
             return;
 
-        // 땅에 서서 아래로 대시하면 바닥에 박히므로 좌우 방향으로 바꿔준다
         if (direction.y < 0 && movement.OnGround())
-            direction = new Vector2(direction.x >= 0 ? 1 : -1, 0);
+            direction = new Vector2(
+                direction.x >= 0 ? 1 : -1,
+                0
+            );
 
         UseSegments(dashSegmentCost);
 
         StartCoroutine(dash_(direction));
     }
 
-    // 대시 본체. 속도를 주는 대신 목표 지점까지 위치를 직접 옮긴다.
-    // 한 번에 순간이동하면 중간의 적을 놓치므로 여러 번 나눠서 옮기며 판정한다
+    // 대시 본체
     IEnumerator dash_(Vector2 direction)
     {
         inDash = true;
         dashInvincible = true;
 
-        // 대시가 실제로 시작될 때만 대시 사운드를 재생한다.
         if (audioSource != null && dashSound != null)
             audioSource.PlayOneShot(dashSound, dashVolume);
 
@@ -431,15 +420,21 @@ public class PlayerBattle : MonoBehaviour
 
         SpawnDashEffect(dir);
 
-        // 거리를 간격으로 나눠 몇 번에 나눠 갈지 정한다
         float distance = Vector2.Distance(start, end);
         float traveled = 0f;
 
         while (traveled < distance)
         {
-            traveled = Mathf.Min(traveled + dashSpeed * Time.fixedDeltaTime, distance);
+            traveled = Mathf.Min(
+                traveled + dashSpeed * Time.fixedDeltaTime,
+                distance
+            );
 
-            Vector2 point = Vector2.Lerp(start, end, traveled / distance);
+            Vector2 point = Vector2.Lerp(
+                start,
+                end,
+                traveled / distance
+            );
 
             rigid.position = point;
             transform.position = point;
@@ -450,7 +445,7 @@ public class PlayerBattle : MonoBehaviour
             yield return new WaitForFixedUpdate();
         }
 
-        rigid.linearVelocity = new Vector2(0f, 0f);
+        rigid.linearVelocity = Vector2.zero;
         rigid.gravityScale = originalGravityScale;
 
         inDash = false;
@@ -458,7 +453,6 @@ public class PlayerBattle : MonoBehaviour
         if (gaugeDisplay != null)
             gaugeDisplay.Show();
 
-        // 대시가 끝나도 잠시 무적을 유지해서 빠져나올 시간을 준다
         float remain = dashInvincibleTime;
 
         while (remain > 0f)
@@ -490,18 +484,14 @@ public class PlayerBattle : MonoBehaviour
             if (dashBlockMask.value != 0)
                 return dashBlockMask.value;
 
-            // 인스펙터에서 비워뒀으면 바닥 판정에 쓰는 레이어를 그대로 가져온다.
-            // 여기서 0을 그대로 돌려주면 대시가 벽과 바닥을 전부 통과해버린다
-
             return 0;
         }
     }
 
-    // 대시가 어디까지 갈 수 있는지 미리 쏴 보고 도착점을 정한다
+    // 대시 도착점 계산
     Vector2 FindDashEnd(Vector2 start, Vector2 dir)
     {
         float distance = dashDistance;
-
         int mask = DashBlockMask;
 
         if (mask == 0)
@@ -520,13 +510,15 @@ public class PlayerBattle : MonoBehaviour
         if (hit.collider == null)
             return start + dir * distance;
 
-        // 벽에 딱 붙으면 끼일 수 있어 반지름의 절반만큼 앞에서 멈춘다
-        float safe = Mathf.Max(0f, hit.distance - radius * 0.5f);
+        float safe = Mathf.Max(
+            0f,
+            hit.distance - radius * 0.5f
+        );
 
         return start + dir * safe;
     }
 
-    // 대시 경로에 있는 적을 찾아 피해를 준다
+    // 대시 경로에 있는 적에게 피해
     void DashHitCheck()
     {
         int mask = enemyMask.value == 0 ? ~0 : enemyMask.value;
@@ -540,20 +532,27 @@ public class PlayerBattle : MonoBehaviour
 
         foreach (Collider2D target in targets)
         {
-            EntityHealth enemyHealth = target.GetComponentInParent<EntityHealth>();
+            EntityHealth enemyHealth =
+                target.GetComponentInParent<EntityHealth>();
 
-            if (enemyHealth == null || enemyHealth == health || enemyHealth.isDeath)
+            if (enemyHealth == null ||
+                enemyHealth == health ||
+                enemyHealth.isDeath)
                 continue;
 
-            if (dashHitOncePerTarget && dashHitList.Contains(enemyHealth))
+            if (dashHitOncePerTarget &&
+                dashHitList.Contains(enemyHealth))
                 continue;
 
             dashHitList.Add(enemyHealth);
 
-            Vector2 push = (Vector2)enemyHealth.transform.position - (Vector2)transform.position;
+            Vector2 push =
+                (Vector2)enemyHealth.transform.position -
+                (Vector2)transform.position;
 
             enemyHealth.GetDamage(
-                stat.GetResultValue("attackDamage") * dashDamageMultiplier,
+                stat.GetResultValue("attackDamage") *
+                dashDamageMultiplier,
                 health,
                 push
             );
@@ -562,8 +561,7 @@ public class PlayerBattle : MonoBehaviour
         }
     }
 
-    // 적 레이어와의 물리 충돌을 켜고 끈다.
-    // 이게 꺼져 있으면 적과 몸이 부딪혀 밀리고, 적의 접촉 피해도 들어온다
+    // 적 레이어와의 물리 충돌 설정
     void SetEnemyPassThrough(bool ignore)
     {
         if (alwaysPassThroughEnemy)
@@ -586,7 +584,11 @@ public class PlayerBattle : MonoBehaviour
             if ((mask & (1 << layer)) == 0)
                 continue;
 
-            Physics2D.IgnoreLayerCollision(playerLayer, layer, ignore);
+            Physics2D.IgnoreLayerCollision(
+                playerLayer,
+                layer,
+                ignore
+            );
         }
 
         passThroughActive = ignore;
@@ -601,13 +603,13 @@ public class PlayerBattle : MonoBehaviour
         inDash = false;
     }
 
-    // 칸이 그만큼 남아 있는지 확인한다
+    // 게이지 확인
     public bool HasSegments(int count)
     {
         return dashGauge >= count * gaugePerSegment;
     }
 
-    // 칸을 소모한다. 모자라면 아무것도 쓰지 않고 false
+    // 게이지 소모
     public bool UseSegments(int count)
     {
         float cost = count * gaugePerSegment;
@@ -623,14 +625,13 @@ public class PlayerBattle : MonoBehaviour
         return true;
     }
 
-    // 2단 점프가 게이지를 쓸 때 PlayerMovement 가 호출한다
+    // 2단 점프 게이지 사용
     public bool UseJumpGauge()
     {
         return UseSegments(jumpSegmentCost);
     }
 
-    // 공격한다. 실제로 휘둘렀으면 true 를 돌려준다.
-    // 입력 쪽에서 이 값을 보고 애니메이션을 재생할지 정한다
+    // 공격
     public bool Attack(Vector2 dir)
     {
         if (atkCool > 0 || isDead || inDash)
@@ -639,7 +640,6 @@ public class PlayerBattle : MonoBehaviour
         atkCool = attackCooldown;
         attackLockEndTime = Time.time + attackLockTime;
 
-        // 공격이 정상적으로 실행될 때만 공격 사운드를 재생한다.
         if (audioSource != null && attackSound != null)
             audioSource.PlayOneShot(attackSound, attackVolume);
 
@@ -649,14 +649,12 @@ public class PlayerBattle : MonoBehaviour
         Vector2 offset = defaultAttack.offset;
         Vector2 size = defaultAttack.size;
 
-        // 인스펙터에서 판정 상자를 설정하지 않았으면 기본값을 쓴다
         if (size == Vector2.zero)
         {
             offset = new Vector2(1f, 0f);
             size = new Vector2(1.5f, 1.2f);
         }
 
-        // 공격 방향에 맞춰 판정 상자를 좌우로 옮긴다
         offset.x *= dir.x >= 0 ? 1 : -1;
 
         int mask = enemyMask.value == 0 ? ~0 : enemyMask.value;
@@ -675,7 +673,8 @@ public class PlayerBattle : MonoBehaviour
 
         foreach (Collider2D target in targets)
         {
-            EntityHealth enemyHealth = target.GetComponentInParent<EntityHealth>();
+            EntityHealth enemyHealth =
+                target.GetComponentInParent<EntityHealth>();
 
             if (enemyHealth == null)
                 continue;
@@ -688,11 +687,14 @@ public class PlayerBattle : MonoBehaviour
 
             hitList.Add(enemyHealth);
 
-            Vector2 push = (Vector2)enemyHealth.transform.position - center;
+            Vector2 push =
+                (Vector2)enemyHealth.transform.position - center;
 
-            // 적과 완전히 겹쳐 있으면 밀어낼 방향이 없으므로 공격 방향으로 민다
             if (push.sqrMagnitude < 0.0001f)
-                push = new Vector2(dir.x >= 0f ? 1f : -1f, 0f);
+                push = new Vector2(
+                    dir.x >= 0f ? 1f : -1f,
+                    0f
+                );
 
             enemyHealth.GetDamage(
                 stat.GetResultValue("attackDamage"),
@@ -706,13 +708,14 @@ public class PlayerBattle : MonoBehaviour
         return true;
     }
 
-    // 맞은 대상을 밀어낸다. 적이면 적 쪽 넉백 처리를 거치고, 아니면 속도를 직접 준다
+    // 맞은 대상을 밀어낸다.
     void Knockback(EntityHealth victim, Vector2 direction, float power)
     {
         if (power <= 0f || victim == null)
             return;
 
-        EnemyController enemy = victim.GetComponent<EnemyController>();
+        EnemyController enemy =
+            victim.GetComponent<EnemyController>();
 
         if (enemy != null)
         {
@@ -733,7 +736,7 @@ public class PlayerBattle : MonoBehaviour
         }
     }
 
-    // 공격 돌진이 끝났으면 멈춰 세운다. 안 그러면 계속 미끄러진다
+    // 공격 돌진이 끝났으면 멈춘다.
     void UpdateLunge()
     {
         if (inDash || lungeEndTime <= 0f)
@@ -745,10 +748,15 @@ public class PlayerBattle : MonoBehaviour
         lungeEndTime = 0f;
 
         if (rigid != null)
-            rigid.linearVelocity = new Vector2(0f, rigid.linearVelocity.y);
+        {
+            rigid.linearVelocity = new Vector2(
+                0f,
+                rigid.linearVelocity.y
+            );
+        }
     }
 
-    // 공격할 때 바라보는 쪽으로 살짝 돌진시킨다
+    // 공격할 때 바라보는 쪽으로 돌진
     void StartLunge(Vector2 dir)
     {
         if (attackLungePower <= 0f || attackLungeTime <= 0f)
@@ -756,11 +764,15 @@ public class PlayerBattle : MonoBehaviour
 
         float sign = dir.x >= 0f ? 1f : -1f;
 
-        rigid.linearVelocity = new Vector2(sign * attackLungePower, rigid.linearVelocity.y);
+        rigid.linearVelocity = new Vector2(
+            sign * attackLungePower,
+            rigid.linearVelocity.y
+        );
+
         lungeEndTime = Time.time + attackLungeTime;
     }
 
-    // 대시 이펙트를 만든다. 대시는 어느 방향으로든 가므로 회전까지 맞춘다
+    // 대시 이펙트 생성
     void SpawnDashEffect(Vector2 dir)
     {
         if (dashEffectPrefab == null)
@@ -777,18 +789,17 @@ public class PlayerBattle : MonoBehaviour
 
         if (rotateDashEffect)
         {
-            // 오프셋도 대시 방향을 기준으로 돌려서 적용한다.
-            // x 는 진행 방향, y 는 그 왼쪽 방향이 된다
             Vector2 side = new Vector2(-dir.y, dir.x);
 
-            spawn = transform.position
-                + (Vector3)(dir * dashEffectOffset.x + side * dashEffectOffset.y);
+            spawn = transform.position +
+                (Vector3)(
+                    dir * dashEffectOffset.x +
+                    side * dashEffectOffset.y
+                );
 
-            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            float angle = Mathf.Atan2(dir.y, dir.x) *
+                Mathf.Rad2Deg;
 
-            // 원본이 왼쪽을 향하고 있으면 180도를 더해야 대시 방향과 맞는다.
-            // 회전만으로 방향을 맞추기 때문에 좌우 반전은 건드리지 않는다.
-            // 둘을 같이 걸면 dir.x 부호가 바뀌는 순간 결과가 뒤집힌다
             if (!dashEffectFacesRight)
                 angle += 180f;
 
@@ -798,20 +809,28 @@ public class PlayerBattle : MonoBehaviour
         {
             float sign = dir.x >= 0f ? 1f : -1f;
 
-            spawn = transform.position
-                + new Vector3(dashEffectOffset.x * sign, dashEffectOffset.y, 0f);
+            spawn = transform.position +
+                new Vector3(
+                    dashEffectOffset.x * sign,
+                    dashEffectOffset.y,
+                    0f
+                );
 
             flip = dashEffectFacesRight ? sign : -sign;
         }
 
-        GameObject effect = Instantiate(dashEffectPrefab, spawn, rotation);
+        GameObject effect = Instantiate(
+            dashEffectPrefab,
+            spawn,
+            rotation
+        );
 
         Vector3 scale = effect.transform.localScale;
         scale.x = Mathf.Abs(scale.x) * flip;
         effect.transform.localScale = scale;
     }
 
-    // 공격 이펙트를 만든다. 좌우 공격만 있어서 반전만 하면 된다
+    // 공격 이펙트 생성
     void SpawnAttackEffect(Vector2 dir)
     {
         if (attackEffectPrefab == null)
@@ -819,21 +838,29 @@ public class PlayerBattle : MonoBehaviour
 
         float sign = dir.x >= 0f ? 1f : -1f;
 
-        Vector3 spawn = transform.position
-            + new Vector3(attackEffectOffset.x * sign, attackEffectOffset.y, 0f);
+        Vector3 spawn = transform.position +
+            new Vector3(
+                attackEffectOffset.x * sign,
+                attackEffectOffset.y,
+                0f
+            );
 
-        GameObject effect = Instantiate(attackEffectPrefab, spawn, Quaternion.identity);
+        GameObject effect = Instantiate(
+            attackEffectPrefab,
+            spawn,
+            Quaternion.identity
+        );
 
-        // 원본 그림이 왼쪽을 향하므로 부호를 뒤집어야 플레이어와 방향이 맞는다
         Vector3 scale = effect.transform.localScale;
         scale.x = Mathf.Abs(scale.x) * -sign;
         effect.transform.localScale = scale;
     }
 
-    // 공격 판정 상자를 씬 뷰에 잠깐 그려준다. 디버그용
+    // 공격 판정 상자 디버그 표시
     void DrawBox(Vector2 c, Vector2 s)
     {
         Vector2 h = s / 2;
+
         Vector2 a = c + new Vector2(-h.x, -h.y);
         Vector2 b = c + new Vector2(h.x, -h.y);
         Vector2 d = c + new Vector2(h.x, h.y);
@@ -848,14 +875,14 @@ public class PlayerBattle : MonoBehaviour
     // 일정 시간 공격력과 공격 속도를 올리는 스킬
     public void Skill1()
     {
-        if (skill1Cool > 0)
+        if (skill1Cool > 0 || isDead)
             return;
 
         skill1Cool = skill1CoolTime;
         StartCoroutine(skill1_());
     }
 
-    // 버프를 걸었다가 시간이 지나면 정확히 그 버프만 다시 빼낸다
+    // 버프 코루틴
     IEnumerator skill1_()
     {
         var atkBuf = new EntityStat.Buf
@@ -900,7 +927,7 @@ public class PlayerBattle : MonoBehaviour
         );
     }
 
-    // 씬 뷰에서 공격 범위를 노란 상자로 보여준다
+    // 씬 뷰에서 공격 범위를 노란 상자로 보여준다.
     void OnDrawGizmos()
     {
         Draw(defaultAttack);

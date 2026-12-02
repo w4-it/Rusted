@@ -60,6 +60,7 @@ public class Jung1_Teleport : MonoBehaviour
         if (health != null)
         {
             health.HealFull();
+
         }
 
         // 체력 UI 즉시 갱신
