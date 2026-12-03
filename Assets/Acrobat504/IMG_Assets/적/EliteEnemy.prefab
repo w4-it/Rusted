@@ -168,7 +168,7 @@ MonoBehaviour:
   hitState: HIt
   deadState: Dead
   aimStartTime: 0.4
-  aimingTime: 0.6
+  aimingTime: 0.2
   fireSpawnDelay: 0.1
   fireTime: 0.4
   hitTime: 0.3

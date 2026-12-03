@@ -774,7 +774,7 @@ Transform:
   m_GameObject: {fileID: 68672030}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 219.12, y: 9.8, z: -10}
+  m_LocalPosition: {x: -137.66, y: -5.08, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -787785,7 +787785,7 @@ Transform:
   m_GameObject: {fileID: 524521851}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 219.12, y: 9.8, z: -10}
+  m_LocalPosition: {x: -137.66, y: -5.08, z: -10}
   m_LocalScale: {x: 0.9734, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -787840,7 +787840,7 @@ Transform:
   m_GameObject: {fileID: 543524416}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 13, y: 3.71, z: 0}
+  m_LocalPosition: {x: 13, y: 3.6, z: 0}
   m_LocalScale: {x: 1.5, y: 1.47015, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -818202,7 +818202,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e9d8a09f47d2b44a9819b230ee96594, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Jung1_Teleport
-  location: {x: 108.77, y: 5.51}
+  location: {x: 108, y: 5}
   blackimage: {fileID: 918015968}
   player: {fileID: 2016316252}
   speed: 5
@@ -825823,7 +825823,7 @@ MonoBehaviour:
   groundMask_:
     serializedVersion: 2
     m_Bits: 64
-  groundDist_: 1.2
+  groundDist_: 1.3
   walkAudioSource: {fileID: 0}
   walkSound: {fileID: 0}
   walkSoundInterval: 0.35
@@ -825984,7 +825984,7 @@ Transform:
   m_GameObject: {fileID: 2016316237}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 219.12, y: 6.8, z: 0}
+  m_LocalPosition: {x: -137.66, y: -8.08, z: 0}
   m_LocalScale: {x: -0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -826138,9 +826138,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCheckpoint
   blackImage: {fileID: 918015968}
   fadeSpeed: 2
-  waitTime: 1.5
+  waitTime: 1
   damageImage: {fileID: 1153206657}
-  damageAlpha: 0.35
+  damageAlpha: 0.5
   damageFadeSpeed: 2
   damageDisplayTime: 0.15
   backGroundFallow: {fileID: 0}
