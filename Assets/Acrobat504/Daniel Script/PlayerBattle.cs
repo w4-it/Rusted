@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 공격 판정 상자 하나를 인스펙터에서 편집하기 위한 묶음.
+// 공격 판정 상자
 [System.Serializable]
 public struct AttackRange
 {
@@ -11,7 +11,7 @@ public struct AttackRange
     public bool drawGizmos;
 }
 
-// 플레이어의 전투 전반을 담당한다.
+// 플레이어의 전투 전반 담당
 public class PlayerBattle : MonoBehaviour
 {
     public EntityHealth health;
@@ -69,9 +69,17 @@ public class PlayerBattle : MonoBehaviour
     [SerializeField] Vector2 dashHitSize = new Vector2(1.2f, 1.4f);
     [SerializeField] bool dashHitOncePerTarget = true;
 
+    [Header("Dash After Image")]
     [SerializeField] float afterImageInterval = 0.03f;
     [SerializeField] float afterImageFadeTime = 0.3f;
-    [SerializeField] Color afterImageColor = new Color(0.5f, 0.8f, 1f, 0.6f);
+
+    // 잔상 색상: 기본 완전 불투명
+    [SerializeField]
+    Color afterImageColor =
+        new Color(0.22f, 0.91f, 0.91f, 1f);
+
+    // 단색 전용 머티리얼
+    [SerializeField] Material afterImageMaterial;
 
     [Header("Action Gauge (칸 게이지)")]
     [SerializeField] float gaugePerSegment = 50f;
@@ -122,7 +130,8 @@ public class PlayerBattle : MonoBehaviour
     float lungeEndTime;
     float hurtKnockbackEndTime;
 
-    readonly HashSet<EntityHealth> dashHitList = new HashSet<EntityHealth>();
+    readonly HashSet<EntityHealth> dashHitList =
+        new HashSet<EntityHealth>();
 
     public bool IsInvincible
     {
@@ -215,11 +224,25 @@ public class PlayerBattle : MonoBehaviour
         }
     }
 
+    // 대시 잔상 생성
     void SpawnAfterImage()
     {
+        if (playerSprite == null)
+            return;
+
+        if (afterImageMaterial == null)
+            return;
+
         GameObject ghost = new GameObject("AfterImage");
+
         AfterImage image = ghost.AddComponent<AfterImage>();
-        image.Init(playerSprite, afterImageColor, afterImageFadeTime);
+
+        image.Init(
+            playerSprite,
+            afterImageColor,
+            afterImageFadeTime,
+            afterImageMaterial
+        );
     }
 
     void OnHurt(EntityHealth.Context ctx)
@@ -285,15 +308,11 @@ public class PlayerBattle : MonoBehaviour
             animater.Dead();
     }
 
-    // ==========================================
     // 부활 처리
-    // ==========================================
     public void Revive()
     {
-        // 사망 상태 해제
         isDead = false;
 
-        // 전투 상태 초기화
         inDash = false;
         dashInvincible = false;
 
@@ -303,17 +322,14 @@ public class PlayerBattle : MonoBehaviour
 
         atkCool = 0f;
 
-        // 대시 타격 목록 초기화
         dashHitList.Clear();
 
-        // 물리 상태 초기화
         if (rigid != null)
         {
             rigid.linearVelocity = Vector2.zero;
             rigid.gravityScale = originalGravityScale;
         }
 
-        // 행동 게이지 전부 회복
         dashGauge = MaxGauge;
 
         if (gaugeDisplay != null)
@@ -324,7 +340,6 @@ public class PlayerBattle : MonoBehaviour
             gaugeDisplay.FullCharge();
         }
 
-        // 적과의 충돌 설정 복구
         SetEnemyPassThrough(alwaysPassThroughEnemy);
 
         Debug.Log("PlayerBattle 부활 완료");
@@ -439,7 +454,9 @@ public class PlayerBattle : MonoBehaviour
             rigid.position = point;
             transform.position = point;
 
+            // 대시 중에만 잔상 생성
             SpawnAfterImage();
+
             DashHitCheck();
 
             yield return new WaitForFixedUpdate();

@@ -1,13 +1,20 @@
-
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Cinemachine;
 
 public class EntityHealth : MonoBehaviour
 {
     EntityStat stat;
 
     public bool isDeath;
+
+    [Header("Camera Shake")]
+    [SerializeField] CinemachineImpulseSource impulseSource;
+
+    [SerializeField] float damageShakeMultiplier = 0.08f;
+    [SerializeField] float minShakeStrength = 0.15f;
+    [SerializeField] float maxShakeStrength = 1.2f;
 
     public class Context
     {
@@ -24,6 +31,9 @@ public class EntityHealth : MonoBehaviour
     void Awake()
     {
         stat = GetComponent<EntityStat>();
+
+        if (impulseSource == null)
+            impulseSource = GetComponent<CinemachineImpulseSource>();
     }
 
     public void HealFull()
@@ -64,13 +74,20 @@ public class EntityHealth : MonoBehaviour
         GetDamage(damage, attacker, Vector2.zero);
     }
 
-    public void GetDamage(float damage, EntityHealth attacker, Vector2 hitDirection)
+    public void GetDamage(
+        float damage,
+        EntityHealth attacker,
+        Vector2 hitDirection
+    )
     {
         if (isDeath || stat == null)
             return;
 
         if (hitDirection == Vector2.zero && attacker != null)
-            hitDirection = transform.position - attacker.transform.position;
+        {
+            hitDirection =
+                transform.position - attacker.transform.position;
+        }
 
         Context ctx = new Context
         {
@@ -92,8 +109,11 @@ public class EntityHealth : MonoBehaviour
 
         if (attacker != null && attacker.stat != null)
         {
-            float critPer = attacker.stat.GetResultValue("critPer");
-            float critMul = attacker.stat.GetResultValue("critMul");
+            float critPer =
+                attacker.stat.GetResultValue("critPer");
+
+            float critMul =
+                attacker.stat.GetResultValue("critMul");
 
             foreach (var c in attacker.onGiveDamageEv)
                 c.Invoke(ctx);
@@ -102,13 +122,31 @@ public class EntityHealth : MonoBehaviour
                 dmg *= 1 + critMul / 100f;
         }
 
-        dmg *= 1 + stat.GetResultValue("increaseDamage") / 100f;
+        dmg *= 1 +
+            stat.GetResultValue("increaseDamage") / 100f;
+
         dmg -= stat.GetResultValue("defense");
+
         dmg = Mathf.Max(0, dmg);
+
+        // 피해를 받기 전 체력
+        float previousHealth = stat.currentHealth;
 
         stat.TakeDamage(Mathf.CeilToInt(dmg));
 
-        Debug.Log(gameObject.name + " 피해: " + dmg + " / 남은 체력: " + stat.currentHealth);
+        // 실제 감소한 체력 계산
+        float actualDamage =
+            previousHealth - stat.currentHealth;
+
+        Debug.Log(
+            gameObject.name +
+            " 피해: " + dmg +
+            " / 남은 체력: " + stat.currentHealth
+        );
+
+        // 실제 체력이 감소했을 때만 카메라 흔들기
+        if (actualDamage > 0)
+            ShakeCamera(actualDamage);
 
         if (stat.currentHealth <= 0)
         {
@@ -117,5 +155,22 @@ public class EntityHealth : MonoBehaviour
             foreach (var c in onDeathEv)
                 c.Invoke(ctx);
         }
+    }
+
+    // 피해량에 따른 카메라 흔들림
+    void ShakeCamera(float damage)
+    {
+        if (impulseSource == null)
+            return;
+
+        float strength = Mathf.Clamp(
+            damage * damageShakeMultiplier,
+            minShakeStrength,
+            maxShakeStrength
+        );
+
+        impulseSource.GenerateImpulse(
+            Vector3.right * strength
+        );
     }
 }

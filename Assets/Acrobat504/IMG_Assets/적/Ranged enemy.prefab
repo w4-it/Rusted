@@ -87,8 +87,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 231664377
-  m_SortingLayer: -3
+  m_SortingLayerID: 1062798339
+  m_SortingLayer: -1
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 8145301554939775601, guid: d84ea27ca567c294bb1d0f58b4cc919e, type: 3}
@@ -167,7 +167,7 @@ MonoBehaviour:
   fireState: Fire
   hitState: Hit
   deadState: Dead
-  aimStartTime: 0.4
+  aimStartTime: 0.2
   aimingTime: 0.2
   fireSpawnDelay: 0.1
   fireTime: 0.2
@@ -213,6 +213,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EntityHealth
   isDeath: 0
+  impulseSource: {fileID: 0}
+  damageShakeMultiplier: 0.08
+  minShakeStrength: 0.15
+  maxShakeStrength: 1.2
 --- !u!114 &1288555679736976107
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -496,7 +500,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 231664377
-  m_SortingLayer: -3
+  m_SortingLayer: -4
   m_SortingOrder: 50
   m_MaskInteraction: 0
   m_Sprite: {fileID: -4357767963596271311, guid: 32521a4ddfa2080a9d92f574bdd238a9, type: 3}
