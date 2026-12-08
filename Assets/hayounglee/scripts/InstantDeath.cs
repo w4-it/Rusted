@@ -18,7 +18,7 @@ public class InstantDeath : MonoBehaviour
         if (health.isDeath)
             return;
 
-        // 즉사 처리
-        health.GetDamage(999999f);
+        // 대시 무적을 무시하고 즉사
+        health.InstantKill();
     }
 }

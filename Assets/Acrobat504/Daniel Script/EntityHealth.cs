@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -69,6 +70,7 @@ public class EntityHealth : MonoBehaviour
         onDeathEv.Add(action);
     }
 
+    // 일반 피해
     public void GetDamage(float damage, EntityHealth attacker = null)
     {
         GetDamage(damage, attacker, Vector2.zero);
@@ -129,22 +131,42 @@ public class EntityHealth : MonoBehaviour
 
         dmg = Mathf.Max(0, dmg);
 
-        // 피해를 받기 전 체력
+        ApplyDamage(dmg, ctx);
+    }
+
+    // 즉사: 무적 판정을 무시한다.
+    public void InstantKill()
+    {
+        if (isDeath || stat == null)
+            return;
+
+        Context ctx = new Context
+        {
+            damage = stat.currentHealth,
+            attacker = null,
+            canceled = false,
+            hitDirection = Vector2.zero
+        };
+
+        ApplyDamage(stat.currentHealth, ctx);
+    }
+
+    // 실제 체력 감소 및 사망 처리
+    void ApplyDamage(float damage, Context ctx)
+    {
         float previousHealth = stat.currentHealth;
 
-        stat.TakeDamage(Mathf.CeilToInt(dmg));
+        stat.TakeDamage(Mathf.CeilToInt(damage));
 
-        // 실제 감소한 체력 계산
         float actualDamage =
             previousHealth - stat.currentHealth;
 
         Debug.Log(
             gameObject.name +
-            " 피해: " + dmg +
+            " 피해: " + actualDamage +
             " / 남은 체력: " + stat.currentHealth
         );
 
-        // 실제 체력이 감소했을 때만 카메라 흔들기
         if (actualDamage > 0)
             ShakeCamera(actualDamage);
 

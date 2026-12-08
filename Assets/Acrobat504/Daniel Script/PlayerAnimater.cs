@@ -27,6 +27,7 @@ public class PlayerAnimater : MonoBehaviour
         }
     }
 
+    // 이동 애니메이션
     public void SetMoving(bool val, Vector2 axis)
     {
         if (animator == null || isDead)
@@ -35,6 +36,7 @@ public class PlayerAnimater : MonoBehaviour
         animator.SetBool("isMoving", val);
 
         float baseSpeed = stat.GetBaseValue("moveSpeed");
+
         float moveRate = baseSpeed > 0
             ? stat.GetResultValue("moveSpeed") / baseSpeed
             : 1;
@@ -55,6 +57,7 @@ public class PlayerAnimater : MonoBehaviour
         }
     }
 
+    // 바라보는 방향 설정
     public void Face(float dirX)
     {
         if (isDead || Mathf.Abs(dirX) < 0.01f)
@@ -68,6 +71,7 @@ public class PlayerAnimater : MonoBehaviour
         );
     }
 
+    // 공중 및 접지 상태
     public void SetAirState(float velocityY, bool grounded)
     {
         if (animator == null || isDead)
@@ -76,9 +80,16 @@ public class PlayerAnimater : MonoBehaviour
         animator.SetFloat("velocityY", velocityY);
         animator.SetBool("isGrounded", grounded);
 
+        // 지면에서 떨어졌을 때
         if (wasGrounded && !grounded)
         {
             animator.SetTrigger("Jump");
+        }
+
+        // 착지했을 때
+        if (grounded)
+        {
+            animator.ResetTrigger("Jump");
         }
 
         wasGrounded = grounded;
@@ -92,18 +103,21 @@ public class PlayerAnimater : MonoBehaviour
         animator.SetBool("isGrounded", val);
     }
 
+    // 점프
     public void Jump()
     {
         if (animator != null && !isDead)
             animator.SetTrigger("Jump");
     }
 
+    // 공격
     public void Attack()
     {
         if (animator != null && !isDead)
             animator.SetTrigger("Attack");
     }
 
+    // 피격
     public void Hit()
     {
         if (animator != null && !isDead)
@@ -154,6 +168,7 @@ public class PlayerAnimater : MonoBehaviour
         wasGrounded = grounded;
     }
 
+    // 지정한 애니메이션 재생
     public void Play(string id)
     {
         if (animator != null && !isDead)
